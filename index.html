@@ -12113,6 +12113,10 @@
       flex-shrink: 0 !important;
       width: auto !important;
     }
+    #ostScreen .list-card.v33-card-open,
+    #v26CustomOstList .list-card.v33-card-open { z-index: 220 !important; }
+    .v33-menu.drop-up { top: auto !important; bottom: calc(100% + 6px) !important; }
+    #ostScreen .v32-right-ctrl .ost-btn,
     #ostScreen .list-card[data-ost] > .ost-btn,
     #v26CustomOstList .v26-ost-actions .ost-btn {
       width: auto !important;
@@ -12422,6 +12426,7 @@
       const _nav = navigateTo;
       navigateTo = function(screenId) {
         const r = _nav.apply(this, arguments);
+        if (screenId === 'ostScreen') setTimeout(renderZoneControls, 30);
         setTimeout(() => applyZoneBgm(screenId === 'mainMenuScreen' ? 'menu' : 'inner'), 60);
         return r;
       };
@@ -12430,7 +12435,8 @@
     let openMenuItemId = '';
     function closeAllDotMenus() {
       openMenuItemId = '';
-      document.querySelectorAll('.v33-menu.open').forEach(m => m.classList.remove('open'));
+      document.querySelectorAll('.v33-menu.open').forEach(m => m.classList.remove('open', 'drop-up'));
+      document.querySelectorAll('.list-card.v33-card-open').forEach(c => c.classList.remove('v33-card-open'));
     }
     document.addEventListener('click', (e) => {
       if (!e.target.closest('.v33-dot-wrap')) closeAllDotMenus();
@@ -12505,6 +12511,7 @@
 
       const menu = document.createElement('div');
       menu.className = 'v33-menu' + (openMenuItemId === item.id ? ' open' : '');
+      if (openMenuItemId === item.id) card.classList.add('v33-card-open');
 
       const mkItem = (label, active, dotClass, activeClass, onClick, isDanger) => {
         const b = document.createElement('button');
@@ -12559,6 +12566,9 @@
         closeAllDotMenus();
         if (!wasOpen) {
           openMenuItemId = item.id;
+          card.classList.add('v33-card-open');
+          const r = dotBtn.getBoundingClientRect();
+          if (r.bottom + 240 > window.innerHeight) menu.classList.add('drop-up');
           menu.classList.add('open');
         }
       };
