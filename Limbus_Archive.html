@@ -11803,27 +11803,26 @@
     #storyLoaderOverlay { z-index: 120 !important; }
 
     /* 3. Radar Sync Transition Overlay (#hudApertureOverlay): always crisp Radar Green (never pink!) */
-    body #hudApertureOverlay .hud-aperture-core svg .hud-cw-slow,
-    body #hudApertureOverlay .hud-aperture-core svg .hud-cw-fast,
-    body #hudApertureOverlay .hud-aperture-core svg .hud-ccw-fast,
-    body #hudApertureOverlay .hud-aperture-core svg circle,
-    body #hudApertureOverlay .hud-aperture-core svg path,
-    body #hudApertureOverlay .hud-aperture-core svg line {
+    body:not(.v24-themed) #hudApertureOverlay .hud-aperture-core svg .hud-cw-slow,
+    body:not(.v24-themed) #hudApertureOverlay .hud-aperture-core svg .hud-cw-fast,
+    body:not(.v24-themed) #hudApertureOverlay .hud-aperture-core svg .hud-ccw-fast,
+    body:not(.v24-themed) #hudApertureOverlay .hud-aperture-core svg circle,
+    body:not(.v24-themed) #hudApertureOverlay .hud-aperture-core svg path,
+    body:not(.v24-themed) #hudApertureOverlay .hud-aperture-core svg line {
       stroke: #4ade80 !important;
     }
-    body #hudApertureOverlay .hud-aperture-core svg circle[fill] {
+    body:not(.v24-themed) #hudApertureOverlay .hud-aperture-core svg circle[fill] {
       fill: #dcfce7 !important;
     }
-    body #hudApertureOverlay .hud-aperture-core {
+    body:not(.v24-themed) #hudApertureOverlay .hud-aperture-core {
       filter: drop-shadow(0 0 12px rgba(74, 222, 128, 0.55)) !important;
     }
-    body #hudApertureOverlay #hudApTxt,
-    body #hudApertureOverlay .hud-ap-txt {
+    body:not(.v24-themed) #hudApertureOverlay #hudApTxt,
+    body:not(.v24-themed) #hudApertureOverlay .hud-ap-txt {
       color: #86efac !important;
       text-shadow: 0 0 10px rgba(74, 222, 128, 0.6) !important;
     }
-    body #fsBloomRim,
-    body.v24-themed #fsBloomRim {
+    body:not(.v24-themed) #fsBloomRim {
       border-color: #4ade80 !important;
       box-shadow: 0 0 28px rgba(74, 222, 128, 0.45) !important;
     }
@@ -11977,7 +11976,7 @@
     // Wrap toggleBgm so ALL BGM buttons in Main Menu, Topbar, and Story Reader control the unified Default BGM!
     if (typeof toggleBgm === 'function') {
       const _origToggle = toggleBgm;
-      toggleBgm = function() {
+      window.v32UnifiedToggleBgm = function() {
         const def = getDefItem();
         if (def && def.type === 'youtube') {
           if (ytIsPlaying) {
@@ -12002,6 +12001,15 @@
         }
         return _origToggle.apply(this, arguments);
       };
+      toggleBgm = window.v32UnifiedToggleBgm;
+      document.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest && e.target.closest('.bgm-pill, #topBgmBtn, #dockBgm, #driveBgmBtn');
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        window.v32UnifiedToggleBgm();
+      }, true);
     }
 
     if (typeof startBgm === 'function') {
@@ -12258,21 +12266,18 @@
 
     function syncAllButtons(on) {
       if (typeof bgmPlaying !== 'undefined') bgmPlaying = !!on;
-      const topBtn = document.getElementById('topBgmBtn');
-      const dockBtn = document.getElementById('dockBgm');
-      const driveBtn = document.getElementById('driveBgmBtn');
-      const mmBtn = document.getElementById('bgmPillBtn') || document.getElementById('mmBgmBtn');
-      if (topBtn) topBtn.classList.toggle('active', !!on);
-      if (dockBtn) dockBtn.classList.toggle('active', !!on);
-      if (driveBtn) {
-        driveBtn.classList.toggle('playing', !!on);
-        const s = driveBtn.querySelector('span');
-        if (s) s.textContent = on ? '♪ Đang phát' : '♪ Tắt';
-      }
-      if (mmBtn) {
-        mmBtn.classList.toggle('playing', !!on);
-        const lbl = mmBtn.querySelector('.bgm-pill-txt, span');
-        if (lbl) lbl.textContent = on ? '♪ BGM: Bật' : '♪ BGM: Tắt';
+      if (typeof window._v32OrigSyncBgm === 'function') {
+        window._v32OrigSyncBgm(!!on);
+      } else {
+        const topBtn = document.getElementById('topBgmBtn');
+        const dockBtn = document.getElementById('dockBgm');
+        if (topBtn) topBtn.classList.toggle('active', !!on);
+        if (dockBtn) dockBtn.classList.toggle('active', !!on);
+        document.querySelectorAll('.bgm-pill').forEach(p => {
+          p.classList.toggle('is-on', !!on);
+          const lbl = p.querySelector('.bgm-lbl');
+          if (lbl) lbl.textContent = on ? '♪ Bật' : '♪ Tắt';
+        });
       }
       if (ytToggle) ytToggle.textContent = ytPlayingNow ? '⏸ Tạm dừng' : '▶ Phát tiếp';
     }
@@ -12368,6 +12373,7 @@
       }
     }
 
+    if (typeof syncBgm === 'function' && !window._v32OrigSyncBgm) { window._v32OrigSyncBgm = syncBgm; }
     if (typeof startBgm === 'function' && !window._v32OrigStartBgm) {
       window._v32OrigStartBgm = startBgm;
       startBgm = function(themeOverride) {
@@ -12416,6 +12422,15 @@
         }
         return _origToggle.apply(this, arguments);
       };
+      toggleBgm = window.v32UnifiedToggleBgm;
+      document.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest && e.target.closest('.bgm-pill, #topBgmBtn, #dockBgm, #driveBgmBtn');
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        window.v32UnifiedToggleBgm();
+      }, true);
     }
 
     if (ytToggle) {
