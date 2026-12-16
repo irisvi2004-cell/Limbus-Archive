@@ -394,7 +394,8 @@
     .lc-title { font-family: Georgia, serif; font-size: 15px; font-weight: 700; color: #fff4df; }
     .lc-sub { font-size: 11.5px; color: #b8a384; margin-top: 2px; }
     .lc-pill { font-size: 10.5px; font-weight: 700; color: #4ade80; background: rgba(34,197,94,0.12); border: 1px solid rgba(74,222,128,0.35); padding: 4px 8px; border-radius: 99px; white-space: nowrap; }
-    .ost-btn { background: #2b1411; border: 1.5px solid #c9a66b; color: #f2cf83; font-size: 11.5px; font-weight: 800; padding: 7px 11px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
+    .ost-btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; gap: 5px; line-height: 1.2; flex-shrink: 0; background: #2b1411; border: 1.5px solid #c9a66b; color: #f2cf83; font-size: 11.5px; font-weight: 800; padding: 8px 13px; border-radius: 6px; cursor: pointer; white-space: nowrap; box-sizing: border-box; }
+    #settingsScreen .ost-btn { min-width: 102px; padding: 8px 14px; }
     .list-card.playing .ost-btn { background: #14532d; border-color: #4ade80; color: #dcfce7; }
 
     /* ================= LAYER 3: LIMBUS STORY UI READER ================= */
@@ -1206,39 +1207,53 @@
     }
     #launchSplash.done { display: none; pointer-events: none; }
     .ls-door {
-      position: absolute; inset: 0; z-index: 2;
+      position: absolute; top: 0; bottom: 0; z-index: 2; overflow: hidden;
       background: linear-gradient(180deg, #110405 0%, #070202 52%, #130506 100%);
-      transition: transform 0.58s cubic-bezier(0.76, 0, 0.24, 1);
+      transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
+      transform: translate3d(0, 0, 0);
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      contain: layout style paint;
     }
-    .ls-door.left  { clip-path: inset(0 50% 0 0); }
-    .ls-door.right { clip-path: inset(0 0 0 50%); }
-    .ls-door.left.open  { transform: translateX(-52%); }
-    .ls-door.right.open { transform: translateX(52%); }
+    .ls-door.left  { left: 0; right: 50%; }
+    .ls-door.right { left: 50%; right: 0; }
+    .ls-door.left.open  { transform: translate3d(-102%, 0, 0); }
+    .ls-door.right.open { transform: translate3d(102%, 0, 0); }
     .ls-door-seam {
       position: absolute; top: 0; bottom: 0; left: 50%; width: 1px;
-      transform: translateX(-50%); background: rgba(212, 175, 104, 0.34);
+      transform: translate3d(-50%, 0, 0); background: rgba(212, 175, 104, 0.34);
       pointer-events: none;
     }
     .ls-door-content {
-      position: absolute; inset: 0; pointer-events: none; opacity: 0;
+      position: absolute; top: 0; bottom: 0; width: 200%; pointer-events: none; opacity: 0;
+      transform: translate3d(0, 0, 0);
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
     }
+    .ls-door.left .ls-door-content  { left: 0; }
+    .ls-door.right .ls-door-content { left: -100%; }
     .ls-door-content.show { opacity: 1; }
-    .ls-stage { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
-    .ls-stage.hide { opacity: 0; }
+    .ls-stage {
+      position: absolute; inset: 0; z-index: 5; pointer-events: none;
+      transform: translate3d(0, 0, 0); contain: layout style paint;
+    }
+    .ls-stage.hide { opacity: 0; transition: opacity 0.14s ease; }
     .ls-clock-wrap {
       position: absolute; left: 50%; top: 50%; width: 212px; height: 212px;
-      transform: translate(-50%, -62vh); opacity: 0;
+      transform: translate3d(-50%, -62vh, 0); opacity: 0;
       will-change: transform, opacity;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
     }
     .ls-clock-wrap.drop {
-      opacity: 1; transform: translate(-50%, -50%);
-      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
+      opacity: 1; transform: translate3d(-50%, -50%, 0);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
     }
-    .ls-clock-wrap.hover { animation: lsMicroHover 0.12s ease-in-out infinite alternate; }
+    .ls-clock-wrap.hover { animation: lsMicroHover 0.16s ease-in-out infinite alternate; }
     @keyframes lsMicroHover {
-      0%   { transform: translate(-50%, -50%) translateY(0px); }
-      100% { transform: translate(-50%, -50%) translateY(-4px); }
+      0%   { transform: translate3d(-50%, -50%, 0); }
+      100% { transform: translate3d(-50%, calc(-50% - 4px), 0); }
     }
     .ls-bough-wrap {
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
@@ -11461,5 +11476,292 @@
       </div>
     </div>
   </div>
+
+  <style id="v29ExtBgmCss">
+    .v29-def-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 6px 9px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;
+      background: rgba(30, 18, 12, 0.92); color: #d4af68; border: 1px solid rgba(212, 175, 104, 0.4);
+      white-space: nowrap;
+    }
+    .v29-def-btn.is-def {
+      background: linear-gradient(180deg, #c9973b, #7a5516); color: #160a04; border-color: #ffe5a3;
+    }
+    .v29-badge-file { background: rgba(96, 165, 250, 0.2); color: #bfdbfe; border: 1px solid rgba(96, 165, 250, 0.5); }
+  </style>
+  <script id="v29ExtBgmJs">
+  (function(){
+    // 1. IndexedDB helper for large local audio files (MP3/WAV/M4A) so they persist across Safari reloads
+    const DB_NAME = 'lcb_ext_bgm_db';
+    const STORE_NAME = 'files';
+    function openAudioDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('No IDB'));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    function saveFileToDb(id, blob) {
+      return openAudioDb().then(db => new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(blob, id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      })).catch(() => {});
+    }
+    function getFileFromDb(id) {
+      return openAudioDb().then(db => new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const r = tx.objectStore(STORE_NAME).get(id);
+        r.onsuccess = () => resolve(r.result || null);
+        r.onerror = () => resolve(null);
+      })).catch(() => null);
+    }
+    function delFileFromDb(id) {
+      return openAudioDb().then(db => new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      })).catch(() => {});
+    }
+
+    const blobCache = {};
+    async function resolvePlayableUrl(item) {
+      if (!item) return null;
+      if (item.idbKey) {
+        if (blobCache[item.idbKey]) return blobCache[item.idbKey];
+        const blob = await getFileFromDb(item.idbKey);
+        if (blob) {
+          blobCache[item.idbKey] = URL.createObjectURL(blob);
+          return blobCache[item.idbKey];
+        }
+      }
+      return item.url || null;
+    }
+
+    // 2. Persist local file in IndexedDB when user picks an audio file via ostInput
+    const ostInputEl = document.getElementById('ostInput');
+    if (ostInputEl) {
+      ostInputEl.addEventListener('change', async () => {
+        const f = ostInputEl.files && ostInputEl.files[0];
+        if (!f) return;
+        const idbKey = 'audio-' + Date.now();
+        await saveFileToDb(idbKey, f);
+        const STORAGE_KEY = 'lcb_custom_ost_v1';
+        let arr = [];
+        try { arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) {}
+        // Replace temporary blob entry just added or prepend clean IDB-backed item
+        const existingIdx = arr.findIndex(x => x.title === f.name && x.type === 'file');
+        const entry = { id: idbKey, type: 'file', title: f.name, idbKey, url: '' };
+        if (existingIdx >= 0) arr[existingIdx] = entry;
+        else arr.unshift(entry);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr.filter(x => !String(x.url || '').startsWith('blob:')))); } catch (e) {}
+        window.dispatchEvent(new Event('v27-custom-ost-refresh'));
+      });
+    }
+
+    // 3. Play external item helper
+    async function playExternalItem(item) {
+      if (!item) return false;
+      if (item.type === 'youtube') {
+        if (typeof bgmUserMuted !== 'undefined') bgmUserMuted = true;
+        if (typeof stopBgm === 'function') stopBgm();
+        if (typeof window.playV27YoutubeItem === 'function') window.playV27YoutubeItem(item);
+        return true;
+      }
+      const url = await resolvePlayableUrl(item);
+      if (!url || typeof customAudio === 'undefined') return false;
+      try { if (typeof bgmAudio !== 'undefined') bgmAudio.pause(); } catch (e) {}
+      if (typeof syncIosAudioSession === 'function') syncIosAudioSession(true);
+      if (typeof bgmUserMuted !== 'undefined') bgmUserMuted = false;
+      try { localStorage.setItem('lcb_bgm_muted', '0'); } catch (e) {}
+      if (customAudio.src !== url) customAudio.src = url;
+      customAudio.volume = Math.max(0, Math.min(1, Number(localStorage.getItem('lcb_bgm_vol') || 0.6)));
+      customAudio.play().catch(() => {});
+      if (typeof customMode !== 'undefined') customMode = true;
+      if (typeof bgmPlaying !== 'undefined') bgmPlaying = true;
+      if (typeof syncBgm === 'function') syncBgm(true);
+      return true;
+    }
+
+    // 4. Hook startBgm / ensureContextBgm to honor Default External BGM!
+    function getDefaultExternalItem() {
+      const defId = localStorage.getItem('lcb_default_bgm_id');
+      if (!defId) return null;
+      try {
+        const arr = JSON.parse(localStorage.getItem('lcb_custom_ost_v1') || '[]');
+        return arr.find(x => x.id === defId) || null;
+      } catch (e) { return null; }
+    }
+
+    if (typeof startBgm === 'function') {
+      const _origStartBgm = startBgm;
+      startBgm = function(themeOverride, forceRestart) {
+        const defItem = getDefaultExternalItem();
+        if (defItem && defItem.type !== 'spotify' && defItem.type !== 'youtube' && !themeOverride) {
+          if (typeof bgmUserMuted !== 'undefined' && bgmUserMuted) return;
+          playExternalItem(defItem);
+          return;
+        }
+        return _origStartBgm.apply(this, arguments);
+      };
+    }
+    if (typeof ensureContextBgm === 'function') {
+      const _origEnsure = ensureContextBgm;
+      ensureContextBgm = function(theme, forceRestart) {
+        const defItem = getDefaultExternalItem();
+        if (defItem && defItem.type !== 'spotify' && defItem.type !== 'youtube') {
+          if (typeof bgmUserMuted !== 'undefined' && bgmUserMuted) return;
+          if (typeof customAudio !== 'undefined' && !customAudio.paused && typeof customMode !== 'undefined' && customMode) return;
+          playExternalItem(defItem);
+          return;
+        }
+        return _origEnsure.apply(this, arguments);
+      };
+    }
+
+    // 5. Enhance #v26CustomOstList cards with "☆ Đặt làm nhạc chính" & IDB file playback
+    const ostWrap = document.getElementById('v26CustomOstList');
+    function enhanceCards() {
+      if (!ostWrap) return;
+      let arr = [];
+      try { arr = JSON.parse(localStorage.getItem('lcb_custom_ost_v1') || '[]'); } catch (e) {}
+      const defId = localStorage.getItem('lcb_default_bgm_id') || '';
+      const cards = ostWrap.querySelectorAll('.list-card');
+      cards.forEach((card, idx) => {
+        const item = arr[idx];
+        if (!item) return;
+        const badge = card.querySelector('.v26-badge');
+        const sub = card.querySelector('.lc-sub');
+        const playBtn = card.querySelector('.ost-btn');
+        const delBtn = card.querySelector('.v26-del-btn');
+        const actions = card.querySelector('.v26-ost-actions');
+
+        if (item.type === 'file') {
+          if (badge) { badge.className = 'v26-badge v29-badge-file'; badge.textContent = 'TỆP MÁY'; }
+          if (sub) sub.textContent = 'Tệp nhạc từ thiết bị · Lưu sẵn trong app';
+          if (playBtn) {
+            playBtn.onclick = () => {
+              playExternalItem(item).then(ok => {
+                if (typeof showToast === 'function') showToast(ok ? ('▶ Đang phát: ' + item.title) : 'Không tìm thấy tệp âm thanh');
+              });
+            };
+          }
+        }
+        if (delBtn && item.idbKey) {
+          const _origDel = delBtn.onclick;
+          delBtn.onclick = () => {
+            delFileFromDb(item.idbKey);
+            if (localStorage.getItem('lcb_default_bgm_id') === item.id) localStorage.removeItem('lcb_default_bgm_id');
+            if (_origDel) _origDel();
+          };
+        }
+        if (actions && !actions.querySelector('.v29-def-btn') && item.type !== 'spotify') {
+          const defBtn = document.createElement('button');
+          defBtn.type = 'button';
+          defBtn.className = 'v29-def-btn' + (defId === item.id ? ' is-def' : '');
+          defBtn.textContent = defId === item.id ? '★ Nhạc chính' : '☆ Đặt làm BGM';
+          defBtn.onclick = () => {
+            if (localStorage.getItem('lcb_default_bgm_id') === item.id) {
+              localStorage.removeItem('lcb_default_bgm_id');
+              if (typeof customMode !== 'undefined') customMode = false;
+              if (typeof showToast === 'function') showToast('Đã quay lại BGM mặc định của từng Quận');
+            } else {
+              localStorage.setItem('lcb_default_bgm_id', item.id);
+              playExternalItem(item);
+              if (typeof showToast === 'function') showToast('★ Đã đặt "' + item.title + '" làm BGM chính!');
+            }
+            enhanceCards();
+          };
+          actions.insertBefore(defBtn, actions.firstChild);
+        }
+      });
+    }
+    if (ostWrap) {
+      new MutationObserver(enhanceCards).observe(ostWrap, { childList: true });
+      setTimeout(enhanceCards, 120);
+    }
+  })();
+  </script>
+
+  <script id="v30DemoSeedJs">
+  (function(){
+    // Generate a pleasant warm piano-pad WAV data URL for instant offline/Canvas demo of external audio BGM
+    function buildDemoExternalWavDataUrl() {
+      const sr = 22050, dur = 6, n = sr * dur;
+      const buf = new Float32Array(n);
+      const notes = [261.63, 329.63, 392.00, 493.88, 440.00, 349.23];
+      for (let i = 0; i < n; i++) {
+        const t = i / sr;
+        const idx = Math.floor(t) % notes.length;
+        const lt = t - Math.floor(t);
+        const f = notes[idx];
+        const env = Math.min(1, lt / 0.06) * Math.exp(-lt * 1.45);
+        const pad = Math.sin(2 * Math.PI * (f * 0.5) * t) * 0.14;
+        const bell = (Math.sin(2 * Math.PI * f * t) + 0.35 * Math.sin(4 * Math.PI * f * t)) * 0.24 * env;
+        const fade = Math.min(1, t / 0.15) * Math.min(1, (dur - t) / 0.25);
+        buf[i] = (pad + bell) * fade;
+      }
+      const dataLen = n * 2;
+      const ab = new ArrayBuffer(44 + dataLen);
+      const dv = new DataView(ab);
+      const ws = (off, s) => { for (let j = 0; j < s.length; j++) dv.setUint8(off + j, s.charCodeAt(j)); };
+      ws(0, 'RIFF'); dv.setUint32(4, 36 + dataLen, true); ws(8, 'WAVE');
+      ws(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+      dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+      ws(36, 'data'); dv.setUint32(40, dataLen, true);
+      for (let i = 0; i < n; i++) dv.setInt16(44 + i * 2, Math.round(Math.max(-0.95, Math.min(0.95, buf[i])) * 32767), true);
+      const bytes = new Uint8Array(ab);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 8192) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+      }
+      return 'data:audio/wav;base64,' + btoa(bin);
+    }
+
+    const STORAGE_KEY = 'lcb_custom_ost_v1';
+    let arr = [];
+    try { arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e){}
+    if (!arr.length && !localStorage.getItem('lcb_v30_demo_seeded')) {
+      const demoWav = buildDemoExternalWavDataUrl();
+      arr = [
+        { id: 'demo-mp3-1', type: 'mp3', title: '[Demo Nhạc Ngoài] Nocturne Piano Loop', url: demoWav },
+        { id: 'demo-yt-1', type: 'youtube', title: '[Demo YouTube] In Hell We Live, Lament', url: 'https://www.youtube.com/watch?v=06a8f1zD5mE', vid: '06a8f1zD5mE' }
+      ];
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+        localStorage.setItem('lcb_v30_demo_seeded', '1');
+      } catch(e){}
+      window.dispatchEvent(new Event('v27-custom-ost-refresh'));
+    }
+
+    // Add 1-tap demo fill chip in Link MP3 tab (#v26Pane-url)
+    const urlPane = document.getElementById('v26Pane-url');
+    const urlSaveBtn = urlPane?.querySelector('.v26-save-btn');
+    if (urlPane && urlSaveBtn && !document.getElementById('v30DemoUrlChip')) {
+      const row = document.createElement('div');
+      row.className = 'v26-preset-row';
+      const chip = document.createElement('button');
+      chip.id = 'v30DemoUrlChip';
+      chip.type = 'button';
+      chip.className = 'v26-preset-chip';
+      chip.textContent = '+ Điền thử Link Nhạc Mẫu';
+      chip.onclick = () => {
+        const t = document.getElementById('v26Mp3Title');
+        const u = document.getElementById('v26Mp3Url');
+        if (t) t.value = 'Demo External Piano BGM';
+        if (u) u.value = buildDemoExternalWavDataUrl();
+      };
+      row.appendChild(chip);
+      urlPane.insertBefore(row, urlSaveBtn);
+    }
+  })();
+  </script>
 </body>
 </html>
