@@ -3659,55 +3659,49 @@
   </style>
   <script id="v44AudioResumeGuard">
   (function() {
-    try {
-      if (window.__v44AudioGuardInit) return;
-      window.__v44AudioGuardInit = true;
-      const ctxList = [];
-      window.__lcbAudioCtxs = ctxList;
+    if (window.__v44AudioGuardInit) return;
+    window.__v44AudioGuardInit = true;
+    const ctxList = [];
+    window.__lcbAudioCtxs = ctxList;
 
-      // Track AudioContext instances safely WITHOUT replacing native window.AudioContext constructor (iOS Safari safe!)
-      function hookProto(AC) {
-        if (!AC || !AC.prototype || AC.prototype.__v45Hooked) return;
-        AC.prototype.__v45Hooked = true;
-        const origCreateGain = AC.prototype.createGain;
-        if (typeof origCreateGain === 'function') {
-          AC.prototype.createGain = function() {
-            if (ctxList.indexOf(this) === -1) ctxList.push(this);
-            return origCreateGain.apply(this, arguments);
-          };
+    function wrapCtor(Orig) {
+      if (!Orig || Orig.__v44Wrapped) return Orig;
+      const Wrapped = function(...args) {
+        const inst = new Orig(...args);
+        ctxList.push(inst);
+        return inst;
+      };
+      Wrapped.prototype = Orig.prototype;
+      Wrapped.__v44Wrapped = true;
+      return Wrapped;
+    }
+    if (window.AudioContext) window.AudioContext = wrapCtor(window.AudioContext);
+    if (window.webkitAudioContext) window.webkitAudioContext = wrapCtor(window.webkitAudioContext);
+
+    function resumeAllAudio() {
+      for (let i = 0; i < ctxList.length; i++) {
+        const c = ctxList[i];
+        if (c && (c.state === 'suspended' || c.state === 'interrupted')) {
+          try { c.resume().catch(() => {}); } catch (e) {}
         }
       }
-      hookProto(window.AudioContext);
-      hookProto(window.webkitAudioContext);
+    }
+    window.__lcbResumeAllAudio = resumeAllAudio;
 
-      function resumeAllAudio() {
-        for (let i = 0; i < ctxList.length; i++) {
-          const c = ctxList[i];
-          try {
-            if (c && (c.state === 'suspended' || c.state === 'interrupted') && typeof c.resume === 'function') {
-              const p = c.resume();
-              if (p && typeof p.catch === 'function') p.catch(() => {});
-            }
-          } catch (e) {}
-        }
-      }
-      window.__lcbResumeAllAudio = resumeAllAudio;
-
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-          resumeAllAudio();
-          setTimeout(resumeAllAudio, 120);
-        }
-      });
-      window.addEventListener('pageshow', () => {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
         resumeAllAudio();
         setTimeout(resumeAllAudio, 120);
-      });
-      window.addEventListener('focus', resumeAllAudio);
-      ['touchstart', 'pointerdown', 'click'].forEach(ev => {
-        document.addEventListener(ev, resumeAllAudio, { capture: true, passive: true });
-      });
-    } catch (e) {}
+      }
+    });
+    window.addEventListener('pageshow', () => {
+      resumeAllAudio();
+      setTimeout(resumeAllAudio, 120);
+    });
+    window.addEventListener('focus', resumeAllAudio);
+    ['touchstart', 'pointerdown', 'click'].forEach(ev => {
+      document.addEventListener(ev, resumeAllAudio, { capture: true, passive: true });
+    });
   })();
   </script>
 </head>
@@ -3723,22 +3717,6 @@
     <canvas class="ls-canvas" id="lsCanvas"></canvas>
   </div>
   <!-- == LAUNCH_SPLASH_HTML_END == -->
-  <script id="v45SplashFailsafe">
-  (function() {
-    function dismissSplash() {
-      const sp = document.getElementById('launchSplash');
-      if (sp) sp.classList.add('done');
-    }
-    setTimeout(dismissSplash, 5200);
-    setTimeout(() => {
-      const sp = document.getElementById('launchSplash');
-      if (sp && !sp.classList.contains('done')) {
-        sp.addEventListener('click', dismissSplash, { once: true });
-        sp.addEventListener('touchstart', dismissSplash, { once: true, passive: true });
-      }
-    }, 1800);
-  })();
-  </script>
 <!-- == V2_SIDEBAR_HTML_START == -->
   <aside class="tablet-sidebar" id="tabletSidebar" aria-label="Menu điều hướng máy tính bảng">
     <div class="ts-brand">
@@ -5807,11 +5785,7 @@
         // Stay right inside Settings so the user can replay as many times as they like without getting kicked to Main Menu
         runLaunchIntro();
       });
-      try {
-        runLaunchIntro();
-      } catch (e) {
-        if (splashEl) splashEl.classList.add('done');
-      }
+      runLaunchIntro();
     })();
     // == V2_UPGRADE_JS_END ==
 
