@@ -12577,14 +12577,27 @@
       activeExtId = '';
     }
 
-    // Listen to YouTube IFrame API messages so playback auto-starts as soon as player is ready
+    // Listen to YouTube IFrame API messages so playback & toggle button stay 100% in sync
     window.addEventListener('message', (ev) => {
       if (!ev || typeof ev.data !== 'string') return;
       if (ev.data.indexOf('"onReady"') === -1 && ev.data.indexOf('"infoDelivery"') === -1 && ev.data.indexOf('"initialDelivery"') === -1) return;
-      if (!wantYtPlay || !ytRunningId) return;
+      if (!ytRunningId) return;
       try {
         const d = JSON.parse(ev.data);
-        if (d.event === 'onReady' || (d.event === 'infoDelivery' && d.info && (d.info.playerState === -1 || d.info.playerState === 5))) {
+        const st = (d.info && typeof d.info.playerState === 'number') ? d.info.playerState : null;
+        if (st === 1) {
+          ytPlayingNow = true;
+          syncAllButtons(true);
+          return;
+        }
+        if (st === 2 || st === 0) {
+          if (!wantYtPlay) {
+            ytPlayingNow = false;
+            syncAllButtons(false);
+          }
+          return;
+        }
+        if (wantYtPlay && (d.event === 'onReady' || (d.event === 'infoDelivery' && (st === -1 || st === 5)))) {
           ytCmd('playVideo');
           ytPlayingNow = true;
           syncAllButtons(true);
@@ -12817,23 +12830,29 @@
     }, true);
 
     if (ytToggle) {
-      ytToggle.onclick = () => {
+      ytToggle.onclick = (e) => {
+        if (e) e.stopPropagation();
         const z = getActiveZone();
         const item = getAssignedItemForZone(z);
         if (ytPlayingNow) {
+          wantYtPlay = false;
           if (item && item.type === 'youtube') {
             if (typeof bgmUserMuted !== 'undefined') bgmUserMuted = true;
-            try { localStorage.setItem('lcb_bgm_muted', '1'); } catch(e){}
+            try { localStorage.setItem('lcb_bgm_muted', '1'); } catch(err){}
           }
           ytCmd('pauseVideo');
           ytPlayingNow = false;
           syncAllButtons(false);
-        } else if (ytRunningId) {
+        } else if (ytRunningId || (ytIfr && ytIfr.getAttribute('src'))) {
+          wantYtPlay = true;
           if (typeof bgmUserMuted !== 'undefined') bgmUserMuted = false;
-          try { localStorage.setItem('lcb_bgm_muted', '0'); } catch(e){}
+          try { localStorage.setItem('lcb_bgm_muted', '0'); } catch(err){}
+          ytCmd('unMute');
           ytCmd('playVideo');
           ytPlayingNow = true;
           syncAllButtons(true);
+          // Second nudge for iOS Safari iframe wake-up
+          setTimeout(() => { if (wantYtPlay) ytCmd('playVideo'); }, 180);
         }
       };
     }
@@ -13137,31 +13156,46 @@
     .v35-yt-handle .v35-arrow { font-size: 13px; font-weight: 900; line-height: 1; opacity: 0.92; }
 
     .v35-yt-panel {
-      width: 196px; padding: 8px;
+      width: 244px; max-width: calc(100vw - 44px); padding: 9px;
       border: 1.5px solid rgba(212, 175, 104, 0.78);
-      background: rgba(18, 7, 9, 0.95);
-      box-shadow: 0 10px 28px rgba(0,0,0,0.8);
-      display: flex; flex-direction: column; gap: 6px;
+      background: rgba(18, 7, 9, 0.96);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.82);
+      display: flex; flex-direction: column; gap: 7px;
     }
     .v35-yt-panel #v31YtHiddenWrap {
-      width: 100% !important; height: 100px !important;
+      width: 100% !important; height: 120px !important;
       border-radius: 8px; overflow: hidden;
       border: 1px solid rgba(212,175,104,0.35); background: #000;
     }
     .v35-yt-panel .v34-yt-row {
-      display: flex; flex-direction: column; gap: 5px;
+      display: flex; flex-direction: column; gap: 6px;
     }
     .v35-yt-panel .v35-yt-btns {
-      display: flex; align-items: center; gap: 4px; width: 100%;
+      display: flex; align-items: center; gap: 5px; width: 100%;
     }
-    .v35-yt-panel #v31YtFloatToggle { flex: 1; }
+    .v35-yt-panel #v31YtFloatToggle {
+      flex: 1; min-width: 0;
+      height: 32px !important;
+      padding: 0 12px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 4px !important;
+      white-space: nowrap !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      line-height: 1 !important;
+      border-radius: 999px !important;
+    }
     .v35-yt-panel .v35-mini-btn {
+      flex: 0 0 32px; width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
       background: rgba(36, 16, 20, 0.92) !important;
       color: #f5d88e !important;
       border: 1px solid rgba(212, 175, 104, 0.5) !important;
       border-radius: 999px;
-      padding: 3px 7px;
-      font-size: 10.5px; font-weight: 800; cursor: pointer;
+      padding: 0;
+      font-size: 13px; font-weight: 800; cursor: pointer;
     }
 
     .v35-snap-guide {
@@ -13187,13 +13221,39 @@
       overflow-y: auto;
     }
 
-    /* 3. Story Reader Quick Settings: Translucent + Font Size Slider */
+    /* 3. Story Reader Quick Settings: Translucent + Font Size Slider + Ghost on Char Scale Drag */
     #v18QuickSetPop {
       background: rgba(16, 7, 10, 0.52) !important;
       backdrop-filter: blur(4px) !important;
       -webkit-backdrop-filter: blur(4px) !important;
       border-color: rgba(212, 175, 104, 0.65) !important;
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45) !important;
+      transition: opacity 0.18s ease !important;
+    }
+    #v18QuickSetPop.v40-qs-ghost {
+      opacity: 0.1 !important;
+    }
+    #v41QsResetAllBtn {
+      margin-top: 2px;
+      width: 100%;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 175, 104, 0.45);
+      background: rgba(34, 18, 20, 0.72);
+      color: #fae096;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.15s ease, transform 0.12s ease;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+    #v41QsResetAllBtn:active {
+      transform: scale(0.98);
+      background: rgba(70, 32, 34, 0.82);
     }
     #v18QuickSetPop .v18-qs-lbl,
     #v18QuickSetPop .v18-qs-head {
@@ -13274,7 +13334,7 @@
       const row = document.createElement('div');
       row.className = 'v34-yt-row';
       if (titleEl) {
-        titleEl.style.maxWidth = '178px';
+        titleEl.style.maxWidth = '224px';
         row.appendChild(titleEl);
       }
       const btns = document.createElement('div');
@@ -13389,7 +13449,8 @@
 
       tuckBtn.onclick = () => { tucked = true; playTickTock('tock'); syncDrawer(); };
       swapBtn.onclick = () => { side = side === 'right' ? 'left' : 'right'; playTickTock('snap'); syncDrawer(); };
-      sfxBtn.onclick = () => {
+      sfxBtn.onclick = (e) => {
+        if (e) e.stopPropagation();
         const next = !v35GetSfxEnabled();
         v35SetSfxEnabled(next);
         syncDrawer();
@@ -13398,6 +13459,16 @@
       if (toggleBtn) {
         toggleBtn.addEventListener('click', () => playTickTock('tap'));
       }
+      // Tap anywhere outside the open drawer to tuck it back into the edge
+      document.addEventListener('pointerdown', (e) => {
+        if (tucked || drag) return;
+        if (!bar.classList.contains('show')) return;
+        if (bar.contains(e.target)) return;
+        tucked = true;
+        playTickTock('tock');
+        syncDrawer();
+      }, true);
+
       window.addEventListener('resize', syncDrawer);
       syncDrawer();
     }
@@ -13486,13 +13557,67 @@
         });
       }
 
-      // Close Quick Settings automatically when tapping/clicking anywhere outside it
+      // Quick Reset-to-Default button at bottom of #v18QuickSetPop
+      if (!document.getElementById('v41QsResetAllBtn')) {
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.id = 'v41QsResetAllBtn';
+        resetBtn.textContent = '↺ Đặt lại mặc định';
+        resetBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const setVal = (id, val) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.value = String(val);
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+          };
+          setVal('v35QsFsRange', 16.5);
+          setVal('v18QsHRange', 190);
+          setVal('v18QsVRange', 80);
+          setVal('v20QsBgmRange', 100);
+          const charReset = document.getElementById('v19CharScaleReset');
+          if (charReset) charReset.click();
+          if (typeof showToast === 'function') showToast('↺ Đã đặt lại Cài đặt nhanh về mặc định');
+        });
+        qsPop.appendChild(resetBtn);
+      }
+
+      // Fade Quick Settings to 10% opacity while dragging character size slider so user sees full character
+      const csRangeEl = document.getElementById('v19CharScaleRange');
+      const setGhost = (on) => qsPop.classList.toggle('v40-qs-ghost', !!on);
+      if (csRangeEl) {
+        csRangeEl.addEventListener('pointerdown', () => setGhost(true));
+        csRangeEl.addEventListener('touchstart', () => setGhost(true), { passive: true });
+        csRangeEl.addEventListener('mousedown', () => setGhost(true));
+        csRangeEl.addEventListener('change', () => setGhost(false));
+        window.addEventListener('pointerup', () => setGhost(false));
+        window.addEventListener('pointercancel', () => setGhost(false));
+        window.addEventListener('touchend', () => setGhost(false), { passive: true });
+        window.addEventListener('mouseup', () => setGhost(false));
+      }
+
+      // Close Quick Settings automatically when tapping outside WITHOUT advancing the story slide
+      let v40SuppressClickUntil = 0;
       document.addEventListener('pointerdown', (e) => {
         if (!qsPop.classList.contains('open')) return;
         const target = e.target;
         if (target && target.closest && (target.closest('#v18QuickSetPop') || target.closest('#v18QuickSetBtn'))) return;
         qsPop.classList.remove('open');
+        setGhost(false);
+        v40SuppressClickUntil = Date.now() + 450;
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
       }, true);
+      ['click', 'pointerup', 'touchend'].forEach(evtName => {
+        document.addEventListener(evtName, (e) => {
+          if (Date.now() < v40SuppressClickUntil) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+          }
+        }, true);
+      });
     }
   })();
   </script>
