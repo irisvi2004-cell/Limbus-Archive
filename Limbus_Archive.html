@@ -1,48 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <script id="v47DebugErrBox">
-  (function() {
-    var errs = [];
-    function showBox() {
-      var box = document.getElementById('v47ErrOverlay');
-      if (!box) {
-        box = document.createElement('div');
-        box.id = 'v47ErrOverlay';
-        box.style.cssText = 'position:fixed;top:14px;left:10px;right:10px;z-index:999999;background:rgba(28,6,10,0.96);border:2px solid #f87171;border-radius:12px;padding:10px 12px;color:#fee2e2;font:12px/1.45 ui-monospace,Menlo,monospace;max-height:48vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,0.8);';
-        var head = document.createElement('div');
-        head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700;color:#fca5a5;';
-        head.innerHTML = '<span>LỖI JS (v16)</span>';
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = 'Đóng';
-        btn.style.cssText = 'background:#7f1d1d;color:#fff;border:1px solid #f87171;border-radius:6px;padding:2px 8px;font-size:11px;';
-        btn.onclick = function() { box.remove(); };
-        head.appendChild(btn);
-        var body = document.createElement('div');
-        body.id = 'v47ErrBody';
-        box.appendChild(head);
-        box.appendChild(body);
-        (document.body || document.documentElement).appendChild(box);
-      }
-      var b = document.getElementById('v47ErrBody');
-      if (b) {
-        b.textContent = errs.join('\n---\n');
-      }
-    }
-    window.addEventListener('error', function(e) {
-      var msg = (e && e.message) ? e.message : String(e);
-      var loc = (e && e.lineno) ? (' [L' + e.lineno + ':' + (e.colno || 0) + ']') : '';
-      errs.push(msg + loc);
-      showBox();
-    }, true);
-    window.addEventListener('unhandledrejection', function(e) {
-      var r = e && e.reason ? (e.reason.message || String(e.reason)) : 'Promise rejected';
-      errs.push('Promise: ' + r);
-      showBox();
-    });
-  })();
-  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -3613,6 +3571,7 @@
   (function() {
     if (typeof window.google !== 'undefined' && window.google.script && window.google.script.run) return;
     const STORAGE_KEY = 'lcb_gas_api_url_v1';
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxTC6Fiadv5jqB70VlpmBrp-AX1qE9lqmIuv6Yu5PYhg07RghIO2EVLYFcrW4PHtBl3/exec';
     function getApiUrl() {
       try {
         const u = new URLSearchParams(window.location.search).get('api');
@@ -3620,8 +3579,9 @@
           localStorage.setItem(STORAGE_KEY, u.trim());
           return u.trim();
         }
-        return (localStorage.getItem(STORAGE_KEY) || '').trim();
-      } catch (e) { return ''; }
+        const saved = (localStorage.getItem(STORAGE_KEY) || '').trim();
+        return saved || DEFAULT_API_URL;
+      } catch (e) { return DEFAULT_API_URL; }
     }
     function setApiUrl(url) {
       try { localStorage.setItem(STORAGE_KEY, (url || '').trim()); } catch (e) {}
@@ -3644,7 +3604,7 @@
         listEpisodes() {
           const base = getApiUrl();
           if (!base) {
-            setTimeout(() => window.__lcbPromptGasApiUrl(true), 400);
+            // auto-popup disabled; DEFAULT_API_URL embedded
             if (onErr) onErr(new Error('Chưa nhập link Apps Script API'));
             return;
           }
