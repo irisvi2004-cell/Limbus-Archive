@@ -9765,10 +9765,8 @@
         btn.textContent = item.type === 'spotify' ? '▶ Mở Spotify' : (item.type === 'youtube' ? '▶ Nghe YouTube' : '▶ Phát BGM');
         btn.onclick = () => {
           if (item.type === 'youtube') {
-            if (typeof bgmUserMuted !== 'undefined') bgmUserMuted = true;
-            try { localStorage.setItem('lcb_bgm_muted', '1'); } catch (e) {}
-            if (typeof stopBgm === 'function') stopBgm();
-            if (window.playV27YoutubeItem) window.playV27YoutubeItem(item);
+            if (window.v34PreviewItem) window.v34PreviewItem(item);
+            else if (window.playV27YoutubeItem) window.playV27YoutubeItem(item);
           } else if (item.type === 'spotify') {
             if (typeof bgmUserMuted !== 'undefined') { bgmUserMuted = true; }
             try { localStorage.setItem('lcb_bgm_muted', '1'); } catch (e) {}
@@ -9930,7 +9928,8 @@
   (function() {
     /* 1. YouTube Helpers */
     function extractYtId(url) {
-      const m = String(url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/);
+      const s = String(url || '').trim();
+      const m = s.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:embed\/|shorts\/|live\/|v\/)|[?&]v=)([A-Za-z0-9_-]{11})/);
       return m ? m[1] : '';
     }
 
@@ -11600,6 +11599,15 @@
       } catch (e) { return null; }
     }
 
+    if (typeof startBgm === 'function' && !window._v34TrueOrigStartBgm) {
+      window._v34TrueOrigStartBgm = startBgm;
+    }
+    if (typeof ensureContextBgm === 'function' && !window._v34TrueOrigEnsure) {
+      window._v34TrueOrigEnsure = ensureContextBgm;
+    }
+    if (typeof toggleBgm === 'function' && !window._v34TrueOrigToggle) {
+      window._v34TrueOrigToggle = toggleBgm;
+    }
     if (typeof startBgm === 'function') {
       const _origStartBgm = startBgm;
       startBgm = function(themeOverride, forceRestart) {
@@ -11827,29 +11835,44 @@
       box-shadow: 0 0 28px rgba(74, 222, 128, 0.45) !important;
     }
 
-    /* 4. Persistent compact YouTube BGM Bar when YouTube is active across app */
+    /* 4. Persistent compact YouTube Mini-Player Bar (visible so iOS Safari & YouTube allow playback!) */
     #v31YtFloatBar {
       position: fixed; right: 12px; bottom: 86px; z-index: 95;
-      display: none; align-items: center; gap: 8px;
-      padding: 6px 10px; border-radius: 999px;
-      background: rgba(18, 7, 9, 0.92); border: 1.5px solid rgba(212, 175, 104, 0.7);
+      display: none; flex-direction: column; gap: 6px;
+      padding: 7px 9px; border-radius: 12px;
+      background: rgba(18, 7, 9, 0.94); border: 1.5px solid rgba(212, 175, 104, 0.72);
       color: #f6e2b3; font-size: 11px; font-weight: 800;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.65);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.72);
       max-width: calc(100vw - 24px);
     }
-    #v31YtFloatBar.show { display: inline-flex; }
+    #v31YtFloatBar.show { display: flex; }
+    #v31YtFloatBar .v34-yt-row {
+      display: flex; align-items: center; gap: 6px; justify-content: space-between;
+    }
     #v31YtFloatBar button {
       background: rgba(139, 30, 36, 0.85); color: #fff; border: 1px solid rgba(245,216,142,0.5);
-      border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
+      border-radius: 999px; padding: 3px 9px; font-size: 10.5px; font-weight: 800; cursor: pointer;
     }
     #v31YtHiddenWrap {
-      position: fixed; width: 2px; height: 2px; left: -9999px; top: -9999px; opacity: 0.01; pointer-events: none;
+      width: 168px; height: 95px; border-radius: 8px; overflow: hidden;
+      border: 1px solid rgba(212,175,104,0.35); background: #000;
+    }
+    #v31YtFloatBar.collapsed #v31YtHiddenWrap {
+      width: 64px; height: 36px;
+    }
+    #v31YtGlobalIframe {
+      width: 100%; height: 100%; border: 0; display: block;
     }
   </style>
-  <div id="v31YtHiddenWrap"><iframe id="v31YtGlobalIframe" allow="autoplay; encrypted-media"></iframe></div>
   <div id="v31YtFloatBar">
-    <span id="v31YtFloatTitle" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px;">♪ YouTube BGM</span>
-    <button type="button" id="v31YtFloatToggle">⏸ Tạm dừng</button>
+    <div id="v31YtHiddenWrap"><iframe id="v31YtGlobalIframe" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <div class="v34-yt-row">
+      <span id="v31YtFloatTitle" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px;">♪ YouTube BGM</span>
+      <div style="display:flex;gap:4px;">
+        <button type="button" id="v34YtMinBtn" title="Thu gọn / Mở rộng">▾</button>
+        <button type="button" id="v31YtFloatToggle">⏸ Tạm dừng</button>
+      </div>
+    </div>
   </div>
   <script id="v31FixesJs">
   (function(){
@@ -12218,6 +12241,9 @@
       kcorp:    'Emerald Ledger (K Corp)'
     };
 
+    // Disable legacy lcb_default_bgm_id hijack so 3-zone assignments are strictly isolated
+    try { localStorage.removeItem('lcb_default_bgm_id'); } catch(e){}
+
     function getSlotId(zone) {
       try { return localStorage.getItem(SLOT_KEYS[zone]) || ''; } catch(e){ return ''; }
     }
@@ -12239,6 +12265,12 @@
       return getItems().find(x => x.id === id) || null;
     }
 
+    function extractYtId(url) {
+      const s = String(url || '').trim();
+      const m = s.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:embed\/|shorts\/|live\/|v\/)|[?&]v=)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : '';
+    }
+
     function getActiveZone() {
       const rv = document.getElementById('readerView');
       if (rv && rv.classList.contains('open')) return 'story';
@@ -12251,13 +12283,28 @@
       return findItemById(getSlotId(zone || getActiveZone()));
     }
 
+    function getDefaultThemeForZone(zone) {
+      if (zone === 'menu') return 'lobby';
+      if (zone === 'inner') return 'drive';
+      return (typeof currentEp !== 'undefined' && currentEp && currentEp.theme) || 'kcorp';
+    }
+
     let activeExtId = '';
+    const idbBlobCache = {};
     const ytIfr = document.getElementById('v31YtGlobalIframe');
     const ytBar = document.getElementById('v31YtFloatBar');
     const ytTitle = document.getElementById('v31YtFloatTitle');
     const ytToggle = document.getElementById('v31YtFloatToggle');
+    const ytMinBtn = document.getElementById('v34YtMinBtn');
     let ytRunningId = '';
     let ytPlayingNow = false;
+
+    if (ytMinBtn && ytBar) {
+      ytMinBtn.onclick = () => {
+        const col = ytBar.classList.toggle('collapsed');
+        ytMinBtn.textContent = col ? '▴' : '▾';
+      };
+    }
 
     function ytCmd(func) {
       if (!ytIfr || !ytIfr.contentWindow) return;
@@ -12282,11 +12329,52 @@
       if (ytToggle) ytToggle.textContent = ytPlayingNow ? '⏸ Tạm dừng' : '▶ Phát tiếp';
     }
 
-    function stopAllExternal() {
+    function stopAllExternal(hardResetYt) {
       try { if (typeof customAudio !== 'undefined') customAudio.pause(); } catch(e){}
-      if (ytPlayingNow) { ytCmd('pauseVideo'); ytPlayingNow = false; }
+      if (ytPlayingNow || ytRunningId) {
+        ytCmd('pauseVideo');
+        if (hardResetYt && ytIfr) {
+          ytIfr.src = '';
+          ytRunningId = '';
+        }
+        ytPlayingNow = false;
+      }
       if (ytBar) ytBar.classList.remove('show');
       activeExtId = '';
+    }
+
+    function buildYtEmbedSrc(vid) {
+      const originParam = (location && location.protocol && location.protocol.startsWith('http'))
+        ? ('&origin=' + encodeURIComponent(location.origin))
+        : '';
+      return 'https://www.youtube.com/embed/' + vid + '?enablejsapi=1&autoplay=1&loop=1&playlist=' + vid + '&playsinline=1&rel=0' + originParam;
+    }
+
+    async function resolveItemPlayableUrl(item) {
+      if (!item) return '';
+      if (item.idbKey && window.indexedDB) {
+        if (idbBlobCache[item.idbKey]) return idbBlobCache[item.idbKey];
+        const url = await new Promise((resolve) => {
+          const req = indexedDB.open('lcb_ext_bgm_db', 1);
+          req.onsuccess = () => {
+            try {
+              const tx = req.result.transaction('files', 'readonly');
+              const g = tx.objectStore('files').get(item.idbKey);
+              g.onsuccess = () => {
+                if (g.result) {
+                  const u = URL.createObjectURL(g.result);
+                  idbBlobCache[item.idbKey] = u;
+                  resolve(u);
+                } else resolve('');
+              };
+              g.onerror = () => resolve('');
+            } catch(e){ resolve(''); }
+          };
+          req.onerror = () => resolve('');
+        });
+        return url;
+      }
+      return item.url || '';
     }
 
     async function playAssignedItem(item) {
@@ -12295,20 +12383,28 @@
       try { localStorage.setItem('lcb_bgm_muted', '0'); } catch(e){}
 
       if (item.type === 'builtin') {
-        stopAllExternal();
+        stopAllExternal(true);
         if (typeof customMode !== 'undefined') customMode = false;
-        if (typeof window._v32OrigStartBgm === 'function') window._v32OrigStartBgm(item.theme, false);
+        const fn = window._v34TrueOrigStartBgm || window._v32OrigStartBgm;
+        if (typeof fn === 'function') fn(item.theme, false);
+        syncAllButtons(true);
         return true;
       }
 
       if (item.type === 'youtube') {
         try { if (typeof bgmAudio !== 'undefined') bgmAudio.pause(); } catch(e){}
         try { if (typeof customAudio !== 'undefined') customAudio.pause(); } catch(e){}
-        const vid = item.vid || (String(item.url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/) || [])[1];
-        if (!vid || !ytIfr) return false;
+        if (typeof customMode !== 'undefined') customMode = true;
+        const vid = item.vid || extractYtId(item.url);
+        if (!vid || !ytIfr) {
+          if (typeof showToast === 'function') showToast('Link YouTube chưa hợp lệ');
+          return false;
+        }
+        // Close legacy inline box if open so only 1 YouTube player runs
+        if (typeof window.closeV27YtPlayer === 'function') window.closeV27YtPlayer();
         if (ytRunningId !== vid) {
           ytRunningId = vid;
-          ytIfr.src = 'https://www.youtube.com/embed/' + vid + '?enablejsapi=1&autoplay=1&loop=1&playlist=' + vid + '&playsinline=1';
+          ytIfr.src = buildYtEmbedSrc(vid);
         } else if (!ytPlayingNow) {
           ytCmd('playVideo');
         }
@@ -12320,44 +12416,57 @@
         return true;
       }
 
-      if (ytPlayingNow) { ytCmd('pauseVideo'); ytPlayingNow = false; }
+      // External MP3 / WAV / Local File
+      if (ytPlayingNow || ytRunningId) {
+        ytCmd('pauseVideo');
+        if (ytIfr) ytIfr.src = '';
+        ytRunningId = '';
+        ytPlayingNow = false;
+      }
       if (ytBar) ytBar.classList.remove('show');
       try { if (typeof bgmAudio !== 'undefined') bgmAudio.pause(); } catch(e){}
 
-      let playableUrl = item.url || '';
-      if (item.idbKey && window.indexedDB) {
-        playableUrl = await new Promise((resolve) => {
-          const req = indexedDB.open('lcb_ext_bgm_db', 1);
-          req.onsuccess = () => {
-            try {
-              const tx = req.result.transaction('files', 'readonly');
-              const g = tx.objectStore('files').get(item.idbKey);
-              g.onsuccess = () => resolve(g.result ? URL.createObjectURL(g.result) : '');
-              g.onerror = () => resolve('');
-            } catch(e){ resolve(''); }
-          };
-          req.onerror = () => resolve('');
-        });
-      }
-      if (!playableUrl || typeof customAudio === 'undefined') return false;
-      if (activeExtId === item.id && !customAudio.paused) {
+      if (activeExtId === item.id && typeof customAudio !== 'undefined' && customAudio.src && !customAudio.paused) {
         syncAllButtons(true);
         return true;
       }
+
+      const playableUrl = await resolveItemPlayableUrl(item);
+      if (!playableUrl || typeof customAudio === 'undefined') {
+        if (typeof showToast === 'function') showToast('Không phát được tệp nhạc này');
+        return false;
+      }
       if (typeof syncIosAudioSession === 'function') syncIosAudioSession(true);
-      if (customAudio.src !== playableUrl) customAudio.src = playableUrl;
+      if (activeExtId !== item.id || customAudio.src !== playableUrl) {
+        customAudio.src = playableUrl;
+      }
+      customAudio.loop = true;
       customAudio.volume = Math.max(0, Math.min(1, Number(localStorage.getItem('lcb_bgm_vol') || 0.6)));
-      customAudio.play().catch(()=>{});
+      customAudio.play().then(() => {
+        if (typeof customMode !== 'undefined') customMode = true;
+        activeExtId = item.id;
+        syncAllButtons(true);
+      }).catch(() => {
+        if (typeof customMode !== 'undefined') customMode = true;
+        activeExtId = item.id;
+        syncAllButtons(false);
+      });
       if (typeof customMode !== 'undefined') customMode = true;
       activeExtId = item.id;
       syncAllButtons(true);
       return true;
     }
 
-    function applyZoneBgm(zone) {
+    window.v34PreviewItem = function(item) {
+      if (!item) return;
+      playAssignedItem(item);
+      if (typeof showToast === 'function') showToast('▶ Đang phát: ' + item.title);
+    };
+
+    function applyZoneBgm(zone, themeFallback) {
       const z = zone || getActiveZone();
       if (typeof bgmUserMuted !== 'undefined' && bgmUserMuted) {
-        stopAllExternal();
+        stopAllExternal(false);
         try { if (typeof bgmAudio !== 'undefined') bgmAudio.pause(); } catch(e){}
         syncAllButtons(false);
         return;
@@ -12366,75 +12475,110 @@
       if (item && item.type !== 'spotify') {
         playAssignedItem(item);
       } else {
-        stopAllExternal();
+        stopAllExternal(true);
         if (typeof customMode !== 'undefined') customMode = false;
-        const defTheme = z === 'menu' ? 'lobby' : (z === 'inner' ? 'drive' : ((typeof currentEp !== 'undefined' && currentEp && currentEp.theme) || 'kcorp'));
-        if (typeof window._v32OrigStartBgm === 'function') window._v32OrigStartBgm(defTheme, false);
+        const defTheme = themeFallback || getDefaultThemeForZone(z);
+        const fn = window._v34TrueOrigStartBgm || window._v32OrigStartBgm;
+        if (typeof fn === 'function') fn(defTheme, false);
+        syncAllButtons(true);
       }
     }
 
+    function isZoneAudioCurrentlyPlaying(z, item) {
+      if (item && item.type === 'youtube') return ytPlayingNow && activeExtId === item.id;
+      if (item && item.type !== 'builtin' && item.type !== 'spotify') {
+        return typeof customAudio !== 'undefined' && !customAudio.paused && activeExtId === item.id;
+      }
+      if (item && item.type === 'builtin') {
+        return typeof bgmAudio !== 'undefined' && !bgmAudio.paused && (typeof customMode === 'undefined' || !customMode);
+      }
+      return (typeof bgmAudio !== 'undefined' && !bgmAudio.paused) ||
+             (typeof customAudio !== 'undefined' && !customAudio.paused) ||
+             ytPlayingNow;
+    }
+
+    window.v32UnifiedToggleBgm = function() {
+      const z = getActiveZone();
+      const item = getAssignedItemForZone(z);
+      const playingNow = isZoneAudioCurrentlyPlaying(z, item);
+      if (playingNow) {
+        if (typeof bgmUserMuted !== 'undefined') bgmUserMuted = true;
+        try { localStorage.setItem('lcb_bgm_muted', '1'); } catch(e){}
+        stopAllExternal(false);
+        try { if (typeof bgmAudio !== 'undefined') bgmAudio.pause(); } catch(e){}
+        syncAllButtons(false);
+      } else {
+        if (typeof bgmUserMuted !== 'undefined') bgmUserMuted = false;
+        try { localStorage.setItem('lcb_bgm_muted', '0'); } catch(e){}
+        applyZoneBgm(z);
+      }
+    };
+
     if (typeof syncBgm === 'function' && !window._v32OrigSyncBgm) { window._v32OrigSyncBgm = syncBgm; }
-    if (typeof startBgm === 'function' && !window._v32OrigStartBgm) {
-      window._v32OrigStartBgm = startBgm;
-      startBgm = function(themeOverride) {
-        if (themeOverride) {
-          stopAllExternal();
-          if (typeof customMode !== 'undefined') customMode = false;
-          return window._v32OrigStartBgm.apply(this, arguments);
+    if (typeof startBgm === 'function') {
+      if (!window._v32OrigStartBgm) window._v32OrigStartBgm = startBgm;
+      startBgm = function(themeOverride, forceRestart) {
+        const z = getActiveZone();
+        const item = getAssignedItemForZone(z);
+        if (item && item.type !== 'spotify') {
+          if (typeof bgmUserMuted !== 'undefined' && bgmUserMuted) {
+            syncAllButtons(false);
+            return;
+          }
+          playAssignedItem(item);
+          return;
         }
-        applyZoneBgm(getActiveZone());
+        applyZoneBgm(z, themeOverride);
       };
     }
 
     if (typeof ensureContextBgm === 'function') {
-      ensureContextBgm = function() {
-        applyZoneBgm(getActiveZone());
+      ensureContextBgm = function(themeOverride) {
+        const z = getActiveZone();
+        const item = getAssignedItemForZone(z);
+        if (item && item.type !== 'spotify') {
+          if (typeof bgmUserMuted !== 'undefined' && bgmUserMuted) return;
+          if (!isZoneAudioCurrentlyPlaying(z, item)) playAssignedItem(item);
+          return;
+        }
+        applyZoneBgm(z, themeOverride);
       };
     }
 
     if (typeof toggleBgm === 'function') {
-      const _origToggle = toggleBgm;
-      toggleBgm = function() {
-        const z = getActiveZone();
-        const item = getAssignedItemForZone(z);
-        if (item && item.type === 'builtin') {
-          if (typeof bgmAudio !== 'undefined' && !bgmAudio.paused) {
-            bgmAudio.pause();
-            if (typeof bgmUserMuted !== 'undefined') bgmUserMuted = true;
-            try { localStorage.setItem('lcb_bgm_muted', '1'); } catch(e){}
-            syncAllButtons(false);
-          } else {
-            playAssignedItem(item);
-          }
-          return;
-        }
-        if (item && item.type !== 'spotify') {
-          const isCurOn = (item.type === 'youtube') ? ytPlayingNow : (typeof customAudio !== 'undefined' && !customAudio.paused && activeExtId === item.id);
-          if (isCurOn) {
-            if (typeof bgmUserMuted !== 'undefined') bgmUserMuted = true;
-            try { localStorage.setItem('lcb_bgm_muted', '1'); } catch(e){}
-            stopAllExternal();
-            syncAllButtons(false);
-          } else {
-            playAssignedItem(item);
-          }
-          return;
-        }
-        return _origToggle.apply(this, arguments);
-      };
       toggleBgm = window.v32UnifiedToggleBgm;
-      document.addEventListener('click', (e) => {
-        const btn = e.target && e.target.closest && e.target.closest('.bgm-pill, #topBgmBtn, #dockBgm, #driveBgmBtn');
-        if (!btn) return;
-        e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation();
-        window.v32UnifiedToggleBgm();
-      }, true);
     }
 
+    // Intercept ALL BGM buttons in Main Menu, Story/Drive Topbar, and Story Reader at capture phase
+    document.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest && e.target.closest('.bgm-pill, #topBgmBtn, #dockBgm, #driveBgmBtn');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      window.v32UnifiedToggleBgm();
+    }, true);
+
     if (ytToggle) {
-      ytToggle.onclick = () => { if (typeof toggleBgm === 'function') toggleBgm(); };
+      ytToggle.onclick = () => {
+        const z = getActiveZone();
+        const item = getAssignedItemForZone(z);
+        if (ytPlayingNow) {
+          if (item && item.type === 'youtube') {
+            if (typeof bgmUserMuted !== 'undefined') bgmUserMuted = true;
+            try { localStorage.setItem('lcb_bgm_muted', '1'); } catch(e){}
+          }
+          ytCmd('pauseVideo');
+          ytPlayingNow = false;
+          syncAllButtons(false);
+        } else if (ytRunningId) {
+          if (typeof bgmUserMuted !== 'undefined') bgmUserMuted = false;
+          try { localStorage.setItem('lcb_bgm_muted', '0'); } catch(e){}
+          ytCmd('playVideo');
+          ytPlayingNow = true;
+          syncAllButtons(true);
+        }
+      };
     }
 
     if (typeof navigateTo === 'function') {
@@ -12442,10 +12586,24 @@
       navigateTo = function(screenId) {
         const r = _nav.apply(this, arguments);
         if (screenId === 'ostScreen') setTimeout(renderZoneControls, 30);
-        setTimeout(() => applyZoneBgm(screenId === 'mainMenuScreen' ? 'menu' : 'inner'), 60);
+        setTimeout(() => applyZoneBgm(getActiveZone()), 60);
         return r;
       };
     }
+
+    // Automatically switch BGM whenever entering or exiting Main Menu or Story Reader!
+    let lastObservedZone = getActiveZone();
+    const zoneObserver = new MutationObserver(() => {
+      const nowZone = getActiveZone();
+      if (nowZone !== lastObservedZone) {
+        lastObservedZone = nowZone;
+        setTimeout(() => applyZoneBgm(nowZone), 40);
+      }
+    });
+    const mmEl = document.getElementById('mainMenuScreen');
+    const rvEl = document.getElementById('readerView');
+    if (mmEl) zoneObserver.observe(mmEl, { attributes: true, attributeFilter: ['class'] });
+    if (rvEl) zoneObserver.observe(rvEl, { attributes: true, attributeFilter: ['class'] });
 
     let openMenuItemId = '';
     function closeAllDotMenus() {
@@ -12496,7 +12654,6 @@
       const isAll = isMenu && isInner && isStory;
       const anyOn = isMenu || isInner || isStory;
 
-      // Color-coded tag pills under the track title (always include Main Menu tag when active!)
       const leftCol = card.querySelector('div:first-child');
       if (leftCol) {
         leftCol.querySelectorAll('.v33-pills-row').forEach(el => el.remove());
@@ -12544,6 +12701,7 @@
       mkItem('Dùng cho cả 3 (Toàn app)', isAll, 'v33-c-all', 'on-all', () => {
         if (isAll) {
           setSlotId('menu', ''); setSlotId('inner', ''); setSlotId('story', '');
+          applyZoneBgm(getActiveZone());
           if (typeof showToast === 'function') showToast('Đã bỏ gán toàn app');
         } else {
           setSlotId('menu', item.id); setSlotId('inner', item.id); setSlotId('story', item.id);
@@ -12570,8 +12728,12 @@
 
       if (onDelete) {
         mkItem('✕ Xóa khỏi LIST OST', false, '', '', () => {
+          if (getSlotId('menu') === item.id) setSlotId('menu', '');
+          if (getSlotId('inner') === item.id) setSlotId('inner', '');
+          if (getSlotId('story') === item.id) setSlotId('story', '');
           closeAllDotMenus();
           onDelete();
+          applyZoneBgm(getActiveZone());
         }, true);
       }
 
@@ -12603,7 +12765,15 @@
           rightCtrl = document.createElement('div');
           rightCtrl.className = 'v32-right-ctrl';
           const playBtn = card.querySelector(':scope > .ost-btn');
-          if (playBtn) rightCtrl.appendChild(playBtn);
+          if (playBtn) {
+            playBtn.addEventListener('click', () => {
+              stopAllExternal(true);
+              if (typeof customMode !== 'undefined') customMode = false;
+              const fn = window._v34TrueOrigStartBgm || window._v32OrigStartBgm;
+              if (typeof fn === 'function') fn(th, true);
+            }, true);
+            rightCtrl.appendChild(playBtn);
+          }
           card.appendChild(rightCtrl);
         }
         attach3DotMenu(card, rightCtrl, item, null);
