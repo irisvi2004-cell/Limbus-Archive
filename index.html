@@ -1209,7 +1209,7 @@
     .ls-door {
       position: absolute; top: 0; bottom: 0; z-index: 2; overflow: hidden;
       background: linear-gradient(180deg, #110405 0%, #070202 52%, #130506 100%);
-      transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform calc(1.22s * var(--ls-spd, 1)) cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
       transform: translate3d(0, 0, 0);
       -webkit-backface-visibility: hidden;
@@ -1241,16 +1241,16 @@
     .ls-stage.hide { opacity: 0; transition: opacity 0.14s ease; }
     .ls-clock-wrap {
       position: absolute; left: 50%; top: 50%; width: 212px; height: 212px;
-      transform: translate3d(-50%, -62vh, 0); opacity: 0;
-      will-change: transform, opacity;
+      transform: translate3d(-50%, -60vh, 0) scale(0.5); opacity: 0;
+      will-change: transform, opacity, filter;
+      transition: transform calc(0.66s * var(--ls-spd, 1)) cubic-bezier(0.16, 1, 0.3, 1), opacity calc(0.42s * var(--ls-spd, 1)) ease, filter calc(0.48s * var(--ls-spd, 1)) cubic-bezier(0.22, 1, 0.36, 1);
       -webkit-backface-visibility: hidden;
       backface-visibility: hidden;
     }
     .ls-clock-wrap.drop {
-      opacity: 1; transform: translate3d(-50%, -50%, 0);
-      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+      opacity: 1; transform: translate3d(-50%, -50%, 0) scale(1);
     }
-    .ls-clock-wrap.hover { animation: lsMicroHover 0.16s ease-in-out infinite alternate; }
+    .ls-clock-wrap.hover { /* Kept smooth without jitter */ }
     @keyframes lsMicroHover {
       0%   { transform: translate3d(-50%, -50%, 0); }
       100% { transform: translate3d(-50%, calc(-50% - 4px), 0); }
@@ -1265,6 +1265,90 @@
       position: absolute; left: 50%; top: 50%; width: 212px; height: 212px;
       transform: translate(-50%, -50%);
     }
+
+    .v37-aura {
+      position: absolute; left: 50%; top: 50%;
+      width: 210px; height: 210px; margin: -105px 0 0 -105px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #f5d88e 0%, rgba(245, 216, 142, 0.35) 42%, transparent 72%);
+      opacity: 0; transform: scale(0.88);
+      transition: opacity 0.34s ease, transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+      pointer-events: none;
+    }
+    .ls-clock-wrap.v37-glow1 .v37-aura { opacity: 0.3; transform: scale(1.0); }
+    .ls-clock-wrap.v37-glow2 .v37-aura {
+      background: radial-gradient(circle, #ffe89b 0%, rgba(255, 232, 155, 0.38) 42%, transparent 72%);
+      opacity: 0.4; transform: scale(1.16);
+    }
+    .ls-clock-wrap.v37-radiate .v37-aura {
+      opacity: 0; transform: scale(2.4);
+      transition: opacity calc(0.54s * var(--ls-spd, 1)) ease-out, transform calc(0.54s * var(--ls-spd, 1)) cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .ls-clock-wrap.v37-glow1 {
+      filter: drop-shadow(0 0 14px rgba(245, 216, 142, 0.3));
+      transform: translate3d(-50%, -50%, 0) scale(1.0);
+    }
+    .ls-clock-wrap.v37-glow2 {
+      filter: drop-shadow(0 0 24px rgba(255, 232, 155, 0.4)) drop-shadow(0 0 42px rgba(255, 232, 155, 0.26)) brightness(1.1);
+      transform: translate3d(-50%, -50%, 0) scale(1.025);
+      transition: transform calc(0.52s * var(--ls-spd, 1)) cubic-bezier(0.22, 1, 0.36, 1), filter calc(0.46s * var(--ls-spd, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ls-gold-rim-grp, .ls-rim-arc, .ls-rim-halo, .ls-rim-clasp {
+      transition: stroke 0.38s ease, fill 0.38s ease, filter 0.38s ease, opacity 0.32s ease;
+    }
+    .ls-rim-arc {
+      stroke: #ffe49c !important;
+      stroke-width: 3.5px !important;
+    }
+    .ls-rim-halo { stroke: #ffe49c !important; }
+    .ls-rim-clasp { fill: #ffe49c !important; }
+    .ls-clock-wrap .ls-gold-rim-grp {
+      mix-blend-mode: screen;
+      mix-blend-mode: plus-lighter;
+    }
+    .ls-clock-wrap.v37-glow1 .ls-rim-arc,
+    .ls-clock-wrap.v37-glow2 .ls-rim-arc,
+    .ls-clock-wrap.v37-radiate .ls-rim-arc {
+      stroke: #fffbb9 !important;
+      filter: drop-shadow(0 0 26px #fffbb9);
+    }
+    .ls-clock-wrap.v37-glow2 .ls-rim-halo,
+    .ls-clock-wrap.v37-radiate .ls-rim-halo {
+      stroke: #fffbb9 !important;
+      opacity: 0.96;
+    }
+    .ls-clock-wrap.v37-glow2 .ls-rim-clasp,
+    .ls-clock-wrap.v37-radiate .ls-rim-clasp {
+      fill: #fffbb9 !important;
+    }
+    .ls-clock-wrap.v37-radiate {
+      filter: drop-shadow(0 0 32px rgba(255, 232, 155, 0.65)) brightness(1.16);
+      transform: translate3d(-50%, -50%, 0) scale(1.055);
+      transition: transform calc(0.54s * var(--ls-spd, 1)) cubic-bezier(0.16, 1, 0.3, 1), filter calc(0.46s * var(--ls-spd, 1)) cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .v37-pulse-ring {
+      position: absolute; left: 50%; top: 50%;
+      width: 184px; height: 184px; margin: -92px 0 0 -92px;
+      border-radius: 50%;
+      border: 2.5px solid #ffeaa4;
+      box-shadow: 0 0 20px rgba(255, 234, 164, 0.7);
+      pointer-events: none; opacity: 0; transform: scale(0.96);
+    }
+    .v37-pulse-ring.fire {
+      animation: v37RingBurst calc(0.54s * var(--ls-spd, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .v37-pulse-ring.r2.fire {
+      animation: v37RingBurst2 calc(0.68s * var(--ls-spd, 1)) cubic-bezier(0.16, 1, 0.3, 1) calc(0.08s * var(--ls-spd, 1)) forwards;
+    }
+    @keyframes v37RingBurst {
+      0%   { opacity: 0.92; transform: scale(0.96); border-width: 3px; }
+      100% { opacity: 0;    transform: scale(2.1);  border-width: 0.5px; }
+    }
+    @keyframes v37RingBurst2 {
+      0%   { opacity: 0.6;  transform: scale(0.92); border-width: 2px; }
+      100% { opacity: 0;    transform: scale(2.5);  border-width: 0.4px; }
+    }
+
     .ls-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 8; pointer-events: none; }
 
     /* 6. Tablet Landscape Sidebar & Custom Split Layout (Auto-adapts on Tablet / Landscape!) */
@@ -3540,6 +3624,32 @@
     window.__lcbGetGasApiUrl = getApiUrl;
   })();
   </script>
+  <style id="v39IntroSpdCss">
+    .v39-spd-seg {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(226, 192, 125, 0.25);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .v39-spd-btn {
+      border: 0;
+      background: transparent;
+      color: rgba(244, 235, 216, 0.72);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .v39-spd-btn.active {
+      background: linear-gradient(135deg, rgba(226, 192, 125, 0.34), rgba(196, 152, 76, 0.26));
+      color: #fff2c6;
+      box-shadow: 0 0 10px rgba(245, 216, 142, 0.18);
+    }
+  </style>
 </head>
 <body>
 <!-- == LAUNCH_SPLASH_HTML_START == -->
@@ -3926,9 +4036,19 @@
           <button class="ost-btn" id="setClearCacheBtn" type="button">Xóa đệm</button>
         </div>
 <!-- == LAUNCH_SPLASH_SET_START == -->
-        <div class="list-card">
-          <div><div class="lc-title">Hiệu ứng mở app (Đồng hồ &amp; Cành Vàng)</div><div class="lc-sub">Xem lại hoạt ảnh đồng hồ viền vàng &amp; tách cửa</div></div>
-          <button class="ost-btn" id="setReplayIntroBtn" type="button">▶ Xem lại</button>
+        <div class="list-card" style="flex-direction:column;align-items:stretch;gap:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div><div class="lc-title">Hiệu ứng mở app (Đồng hồ &amp; Cành Vàng)</div><div class="lc-sub">Xem lại hoạt ảnh đồng hồ viền vàng &amp; tách cửa</div></div>
+            <button class="ost-btn" id="setReplayIntroBtn" type="button" style="flex-shrink:0;">▶ Xem lại</button>
+          </div>
+          <div class="v39-intro-spd-row" id="v39IntroSpdRow" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);">
+            <span style="font-size:12.5px;color:rgba(244,235,216,0.78);">Tốc độ intro</span>
+            <div class="v39-spd-seg" role="group" aria-label="Tốc độ intro">
+              <button type="button" class="v39-spd-btn" data-spd="slow">Chậm</button>
+              <button type="button" class="v39-spd-btn" data-spd="normal">Vừa</button>
+              <button type="button" class="v39-spd-btn" data-spd="fast">Nhanh</button>
+            </div>
+          </div>
         </div>
         <!-- == LAUNCH_SPLASH_SET_END == -->
 
@@ -5431,10 +5551,41 @@
         lsRaf = requestAnimationFrame(tick);
       }
 
+      const INTRO_SPEED_MAP = { slow: 1.35, normal: 1.0, fast: 0.78 };
+      const INTRO_SPEED_LABEL = { slow: 'Chậm', normal: 'Vừa', fast: 'Nhanh' };
+      function getIntroSpeedKey() {
+        try {
+          const k = localStorage.getItem('lcb_intro_speed');
+          return INTRO_SPEED_MAP[k] ? k : 'normal';
+        } catch (e) {
+          return 'normal';
+        }
+      }
+      function syncIntroSpeedUi() {
+        const cur = getIntroSpeedKey();
+        document.querySelectorAll('#v39IntroSpdRow .v39-spd-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.spd === cur);
+        });
+      }
+      document.querySelectorAll('#v39IntroSpdRow .v39-spd-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.spd;
+          if (!INTRO_SPEED_MAP[k]) return;
+          try { localStorage.setItem('lcb_intro_speed', k); } catch (e) {}
+          syncIntroSpeedUi();
+          if (typeof showToast === 'function') showToast('Tốc độ intro: ' + INTRO_SPEED_LABEL[k]);
+        });
+      });
+      syncIntroSpeedUi();
+
       function runLaunchIntro() {
         lsTimers.forEach(clearTimeout); lsTimers = [];
         if (lsRaf) { cancelAnimationFrame(lsRaf); lsRaf = null; }
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const spd = INTRO_SPEED_MAP[getIntroSpeedKey()] || 1.0;
+        const sc = (ms) => Math.round(ms * spd);
+        splashEl.style.setProperty('--ls-spd', String(spd));
 
         splashEl.classList.remove('done');
         doorL.classList.remove('open'); doorR.classList.remove('open');
@@ -5461,49 +5612,114 @@
         const boughLeaves = boughWrap.querySelectorAll('.ls-bough-leaf, .ls-bough-node');
         boughLeaves.forEach(l => { l.style.opacity = '0'; l.style.transition = 'opacity 0.22s ease'; });
 
-        lsTimers.push(setTimeout(() => clockWrap.classList.add('drop'), 30));
-        lsTimers.push(setTimeout(() => clockWrap.classList.add('hover'), 390));
+        lsTimers.push(setTimeout(() => clockWrap.classList.add('drop'), sc(30)));
+        lsTimers.push(setTimeout(() => clockWrap.classList.add('hover'), sc(390)));
         lsTimers.push(setTimeout(() => {
           clockWrap.classList.remove('hover');
           clkDetailGrp.style.opacity = '1';
-          playDraw(clkDraws, 330, 11);
+          playDraw(clkDraws, sc(330), sc(11));
           const m = clockWrap.querySelector('.ls-clk-min');
           const h = clockWrap.querySelector('.ls-clk-hr');
           if (m) m.style.transform = 'rotate(0deg)';
           if (h) h.style.transform = 'rotate(240deg)';
-        }, 495));
+        }, sc(495)));
 
+        const GAP_MS   = sc(90);
+        const GLOW2_MS = sc(200);
+        const BELL_OFF = 0;
+        const DOOR_MS  = sc(1220);
+        const BOUGH_MS = sc(400);
+        const LOAD_MS  = sc(400);
+
+        // Add steady ambient aura + two expanding golden rings for Glow #2 -> Radiate
+        let aura = clockWrap.querySelector('.v37-aura');
+        if (!aura) {
+          aura = document.createElement('div');
+          aura.className = 'v37-aura';
+          clockWrap.insertBefore(aura, clockWrap.firstChild);
+        }
+        let pRing = clockWrap.querySelector('.v37-pulse-ring:not(.r2)');
+        if (!pRing) {
+          pRing = document.createElement('div');
+          pRing.className = 'v37-pulse-ring';
+          clockWrap.appendChild(pRing);
+        }
+        let pRing2 = clockWrap.querySelector('.v37-pulse-ring.r2');
+        if (!pRing2) {
+          pRing2 = document.createElement('div');
+          pRing2.className = 'v37-pulse-ring r2';
+          clockWrap.appendChild(pRing2);
+        }
+        pRing.classList.remove('fire');
+        pRing2.classList.remove('fire');
+
+        // Clock drops in smoothly & zooms gently to 100% while glowing at 45% (no dip)
+        lsTimers.push(setTimeout(() => {
+          clockWrap.classList.add('v37-glow1');
+        }, sc(60)));
+
+        // Golden Bough smooth draw
+        const boughStartAt = sc(840);
+        const rimDelayAt = sc(140);
+        const haloDelayAt = sc(70);
         lsTimers.push(setTimeout(() => {
           boughWrap.classList.add('show');
-          playDraw(boughMain, 440, 0);
-          lsTimers.push(setTimeout(() => playDraw(boughSegs, 360, 20), 100));
+          playDraw(boughMain, BOUGH_MS, 0);
+          lsTimers.push(setTimeout(() => playDraw(boughSegs, Math.round(BOUGH_MS * 0.87), sc(22)), sc(110)));
           lsTimers.push(setTimeout(() => {
-            boughLeaves.forEach((l, i) => lsTimers.push(setTimeout(() => { l.style.opacity = '0.96'; }, i * 16)));
-          }, 210));
+            boughLeaves.forEach((l, i) => lsTimers.push(setTimeout(() => { l.style.opacity = '0.96'; }, i * sc(18))));
+          }, Math.round(BOUGH_MS * 0.45)));
           spawnMotes();
           lsTimers.push(setTimeout(() => {
             goldRimGrp.style.opacity = '1';
-            playDraw(rimArcs, 360, 0);
-            lsTimers.push(setTimeout(() => playDraw(rimHalos, 320, 0), 70));
-            lsTimers.push(setTimeout(() => { rimClasps.forEach(c => { c.style.opacity = '1'; }); }, 220));
-          }, 140));
-        }, 840));
+            playDraw(rimArcs, LOAD_MS, 0);
+            lsTimers.push(setTimeout(() => playDraw(rimHalos, Math.round(LOAD_MS * 0.88), 0), haloDelayAt));
+            lsTimers.push(setTimeout(() => { rimClasps.forEach(c => { c.style.opacity = '1'; }); }, sc(220)));
+          }, rimDelayAt));
+        }, boughStartAt));
 
+        // Hold steady at Glow #1 for gap after rim finishes
+        const clockFullAt = boughStartAt + rimDelayAt + LOAD_MS + haloDelayAt;
+        const glow2At = clockFullAt + GAP_MS;
+
+        // Glow #2: boost straight from 45% -> 75% + ONLY G4 brass chime (bell=0ms)
+        lsTimers.push(setTimeout(() => {
+          clockWrap.classList.remove('v37-glow1');
+          clockWrap.classList.add('v37-glow2');
+        }, glow2At));
+
+        lsTimers.push(setTimeout(() => {
+          if (typeof window.playMainMenuClockSfx === 'function') {
+            window.playMainMenuClockSfx();
+          }
+        }, Math.max(40, glow2At + BELL_OFF)));
+
+        // After Glow #2 holds 400ms -> THEN radiate two golden rings & open doors smoothly (1100ms)
+        const radiateAt = glow2At + GLOW2_MS;
+        lsTimers.push(setTimeout(() => {
+          clockWrap.classList.add('v37-radiate');
+          const r1 = clockWrap.querySelector('.v37-pulse-ring:not(.r2)');
+          const r2 = clockWrap.querySelector('.v37-pulse-ring.r2');
+          if (r1) { r1.classList.remove('fire'); void r1.offsetWidth; r1.classList.add('fire'); }
+          if (r2) { r2.classList.remove('fire'); void r2.offsetWidth; r2.classList.add('fire'); }
+        }, radiateAt));
+
+        const doorOpenAt = radiateAt + sc(160);
         lsTimers.push(setTimeout(() => {
           doorContentL.classList.add('show');
           doorContentR.classList.add('show');
           stageEl.classList.add('hide');
           doorL.classList.add('open');
           doorR.classList.add('open');
-        }, 1480));
+        }, doorOpenAt));
 
-        lsTimers.push(setTimeout(() => splashEl.classList.add('done'), 2150));
+        lsTimers.push(setTimeout(() => splashEl.classList.add('done'), doorOpenAt + DOOR_MS + 80));
       }
 
       window.replayLaunchIntro = runLaunchIntro;
       document.getElementById('setReplayIntroBtn')?.addEventListener('click', () => {
-        if (typeof navigateTo === 'function') navigateTo('mainMenuScreen', 'back');
-        setTimeout(runLaunchIntro, 120);
+        // Stay right inside Settings so the user can replay as many times as they like without getting kicked to Main Menu
+        runLaunchIntro();
       });
       runLaunchIntro();
     })();
@@ -5909,7 +6125,7 @@
 
       function airyBrassChime(ctx, t, baseFreq, dur, vol) {
         const dest = sfxComp || ctx.destination;
-        oakTick(ctx, t, false, vol * 1.05); // soft leather hammer strike
+        // Removed oakTick strike so only the pure brass chime plays
 
         // Crisp metallic strike ping (~16ms) for immediate clarity ("rõ")
         const sr = ctx.sampleRate;
@@ -5966,10 +6182,8 @@
       window.playMainMenuClockSfx = function() {
         const ctx = getSfxCtx();
         if (!ctx) return;
-        const t0 = ctx.currentTime + 0.02;
-        oakTick(ctx, t0 + 0.50, true, 0.68);                // TÍCH
-        oakTick(ctx, t0 + 0.94, false, 0.64);               // TẮC
-        airyBrassChime(ctx, t0 + 1.44, 392.00, 1.05, 0.36); // Clear, airy ~1.0s G4 brass chime
+        const t0 = ctx.currentTime + 0.01;
+        airyBrassChime(ctx, t0, 392.00, 1.20, 0.38); // Pure G4 brass chime only (vol=38%, dur=1.2s)
       };
 
       /* 2. Delay Main Menu OST until Menu Opening SFX finishes cleanly */
@@ -6028,7 +6242,6 @@
         const _origIntro = window.replayLaunchIntro;
         window.replayLaunchIntro = function() {
           scheduleLobbyBgmAfterSfx();
-          window.playMainMenuClockSfx();
           return _origIntro();
         };
       }
@@ -9793,11 +10006,18 @@
         delBtn.type = 'button';
         delBtn.className = 'v26-del-btn';
         delBtn.textContent = '✕';
-        delBtn.onclick = () => {
+        delBtn._rawDelete = () => {
           items = items.filter(x => x.id !== item.id);
           saveItems();
           renderCustomOstList();
           if (typeof showToast === 'function') showToast('Đã xóa khỏi LIST OST');
+        };
+        delBtn.onclick = () => {
+          if (typeof window.confirmDeleteBgm === 'function') {
+            window.confirmDeleteBgm(item.title, delBtn._rawDelete);
+          } else {
+            delBtn._rawDelete();
+          }
         };
         actions.append(btn, delBtn);
         card.append(left, actions);
@@ -10357,9 +10577,13 @@
     const splashEl = document.getElementById('launchSplash');
     function trySplashAudioUnlock() {
       if (!splashEl || splashEl.classList.contains('done')) return;
-      if (typeof window.playMainMenuClockSfx === 'function') {
-        try { window.playMainMenuClockSfx(); } catch (e) {}
-      }
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          if (!window._unlockAc) window._unlockAc = new AC();
+          if (window._unlockAc.state === 'suspended') window._unlockAc.resume().catch(() => {});
+        }
+      } catch (e) {}
     }
     document.addEventListener('pointerdown', trySplashAudioUnlock, { once: true, capture: true });
     document.addEventListener('touchstart', trySplashAudioUnlock, { once: true, capture: true });
@@ -11663,11 +11887,19 @@
           }
         }
         if (delBtn && item.idbKey) {
-          const _origDel = delBtn.onclick;
-          delBtn.onclick = () => {
+          const _origRaw = delBtn._rawDelete || delBtn.onclick;
+          const doIdbDelete = () => {
             delFileFromDb(item.idbKey);
             if (localStorage.getItem('lcb_default_bgm_id') === item.id) localStorage.removeItem('lcb_default_bgm_id');
-            if (_origDel) _origDel();
+            if (_origRaw) _origRaw();
+          };
+          delBtn._rawDelete = doIdbDelete;
+          delBtn.onclick = () => {
+            if (typeof window.confirmDeleteBgm === 'function') {
+              window.confirmDeleteBgm(item.title, doIdbDelete);
+            } else {
+              doIdbDelete();
+            }
           };
         }
         if (actions && !actions.querySelector('.v29-def-btn') && item.type !== 'spotify') {
@@ -12329,8 +12561,10 @@
       if (ytToggle) ytToggle.textContent = ytPlayingNow ? '⏸ Tạm dừng' : '▶ Phát tiếp';
     }
 
+    let wantYtPlay = false;
     function stopAllExternal(hardResetYt) {
       try { if (typeof customAudio !== 'undefined') customAudio.pause(); } catch(e){}
+      wantYtPlay = false;
       if (ytPlayingNow || ytRunningId) {
         ytCmd('pauseVideo');
         if (hardResetYt && ytIfr) {
@@ -12342,6 +12576,21 @@
       if (ytBar) ytBar.classList.remove('show');
       activeExtId = '';
     }
+
+    // Listen to YouTube IFrame API messages so playback auto-starts as soon as player is ready
+    window.addEventListener('message', (ev) => {
+      if (!ev || typeof ev.data !== 'string') return;
+      if (ev.data.indexOf('"onReady"') === -1 && ev.data.indexOf('"infoDelivery"') === -1 && ev.data.indexOf('"initialDelivery"') === -1) return;
+      if (!wantYtPlay || !ytRunningId) return;
+      try {
+        const d = JSON.parse(ev.data);
+        if (d.event === 'onReady' || (d.event === 'infoDelivery' && d.info && (d.info.playerState === -1 || d.info.playerState === 5))) {
+          ytCmd('playVideo');
+          ytPlayingNow = true;
+          syncAllButtons(true);
+        }
+      } catch(e){}
+    });
 
     function buildYtEmbedSrc(vid) {
       const originParam = (location && location.protocol && location.protocol.startsWith('http'))
@@ -12383,7 +12632,7 @@
       try { localStorage.setItem('lcb_bgm_muted', '0'); } catch(e){}
 
       if (item.type === 'builtin') {
-        stopAllExternal(true);
+        stopAllExternal(false);
         if (typeof customMode !== 'undefined') customMode = false;
         const fn = window._v34TrueOrigStartBgm || window._v32OrigStartBgm;
         if (typeof fn === 'function') fn(item.theme, false);
@@ -12402,11 +12651,19 @@
         }
         // Close legacy inline box if open so only 1 YouTube player runs
         if (typeof window.closeV27YtPlayer === 'function') window.closeV27YtPlayer();
+        wantYtPlay = true;
         if (ytRunningId !== vid) {
           ytRunningId = vid;
           ytIfr.src = buildYtEmbedSrc(vid);
-        } else if (!ytPlayingNow) {
+          // Re-send listening handshake so YouTube posts onReady / state updates
+          setTimeout(() => {
+            try { ytIfr.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'lcbYt' }), '*'); } catch(e){}
+            if (wantYtPlay) ytCmd('playVideo');
+          }, 350);
+          setTimeout(() => { if (wantYtPlay) ytCmd('playVideo'); }, 900);
+        } else {
           ytCmd('playVideo');
+          setTimeout(() => { if (wantYtPlay) ytCmd('playVideo'); }, 180);
         }
         ytPlayingNow = true;
         activeExtId = item.id;
@@ -12475,7 +12732,7 @@
       if (item && item.type !== 'spotify') {
         playAssignedItem(item);
       } else {
-        stopAllExternal(true);
+        stopAllExternal(false);
         if (typeof customMode !== 'undefined') customMode = false;
         const defTheme = themeFallback || getDefaultThemeForZone(z);
         const fn = window._v34TrueOrigStartBgm || window._v32OrigStartBgm;
@@ -12585,8 +12842,9 @@
       const _nav = navigateTo;
       navigateTo = function(screenId) {
         const r = _nav.apply(this, arguments);
+        const targetZone = screenId === 'mainMenuScreen' ? 'menu' : 'inner';
+        applyZoneBgm(targetZone);
         if (screenId === 'ostScreen') setTimeout(renderZoneControls, 30);
-        setTimeout(() => applyZoneBgm(getActiveZone()), 60);
         return r;
       };
     }
@@ -12728,12 +12986,19 @@
 
       if (onDelete) {
         mkItem('✕ Xóa khỏi LIST OST', false, '', '', () => {
-          if (getSlotId('menu') === item.id) setSlotId('menu', '');
-          if (getSlotId('inner') === item.id) setSlotId('inner', '');
-          if (getSlotId('story') === item.id) setSlotId('story', '');
           closeAllDotMenus();
-          onDelete();
-          applyZoneBgm(getActiveZone());
+          const doMenuDelete = () => {
+            if (getSlotId('menu') === item.id) setSlotId('menu', '');
+            if (getSlotId('inner') === item.id) setSlotId('inner', '');
+            if (getSlotId('story') === item.id) setSlotId('story', '');
+            onDelete();
+            applyZoneBgm(getActiveZone());
+          };
+          if (typeof window.confirmDeleteBgm === 'function') {
+            window.confirmDeleteBgm(item.title, doMenuDelete);
+          } else {
+            doMenuDelete();
+          }
         }, true);
       }
 
@@ -12767,7 +13032,7 @@
           const playBtn = card.querySelector(':scope > .ost-btn');
           if (playBtn) {
             playBtn.addEventListener('click', () => {
-              stopAllExternal(true);
+              stopAllExternal(false);
               if (typeof customMode !== 'undefined') customMode = false;
               const fn = window._v34TrueOrigStartBgm || window._v32OrigStartBgm;
               if (typeof fn === 'function') fn(th, true);
@@ -12792,7 +13057,7 @@
             actions.querySelectorAll('.v33-dot-wrap').forEach(el => el.remove());
             if (oldDel) oldDel.style.display = 'inline-flex';
           } else {
-            attach3DotMenu(card, actions, item, oldDel ? () => oldDel.click() : null);
+            attach3DotMenu(card, actions, item, oldDel ? () => (oldDel._rawDelete ? oldDel._rawDelete() : oldDel.click()) : null);
           }
         }
       });
@@ -12802,6 +13067,603 @@
       new MutationObserver(renderZoneControls).observe(ostWrap, { childList: true });
     }
     setTimeout(renderZoneControls, 150);
+  })();
+  </script>
+
+  <style id="v35UpgradesCss">
+    /* 1. Draggable & Retractable YouTube BGM Edge Drawer */
+    #v31YtFloatBar {
+      position: fixed !important;
+      top: 52% !important;
+      bottom: auto !important;
+      right: 0;
+      left: auto;
+      z-index: 950 !important;
+      display: none;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      max-width: none !important;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), left 0.2s ease, right 0.2s ease;
+      will-change: transform, left, top;
+      touch-action: none;
+    }
+    #v31YtFloatBar.show { display: flex !important; }
+    #v31YtFloatBar.v35-dragging { transition: none !important; }
+
+    #v31YtFloatBar.v35-side-right { right: 0 !important; left: auto !important; flex-direction: row !important; }
+    #v31YtFloatBar.v35-side-right.v35-tucked { transform: translateX(calc(100% - 36px)) !important; }
+    #v31YtFloatBar.v35-side-right .v35-yt-handle,
+    #v31YtFloatBar.v35-side-right .v35-yt-panel {
+      border-radius: 12px 0 0 12px !important;
+      border-right: none !important;
+    }
+
+    #v31YtFloatBar.v35-side-left { left: 0 !important; right: auto !important; flex-direction: row-reverse !important; }
+    #v31YtFloatBar.v35-side-left.v35-tucked { transform: translateX(calc(-100% + 36px)) !important; }
+    #v31YtFloatBar.v35-side-left .v35-yt-handle,
+    #v31YtFloatBar.v35-side-left .v35-yt-panel {
+      border-radius: 0 12px 12px 0 !important;
+      border-left: none !important;
+    }
+
+    #v31YtFloatBar.v35-dragging.v35-free-drag .v35-yt-panel { display: none !important; }
+    #v31YtFloatBar.v35-dragging.v35-free-drag .v35-yt-handle {
+      border-radius: 14px !important;
+      border: 1.5px solid #f5d88e !important;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.85), 0 0 14px rgba(245,216,142,0.4) !important;
+      transform: scale(1.06);
+    }
+
+    .v35-yt-handle {
+      width: 36px; min-height: 76px; padding: 8px 4px;
+      border: 1.5px solid rgba(212, 175, 104, 0.78);
+      background: linear-gradient(180deg, rgba(44, 15, 20, 0.96), rgba(18, 7, 10, 0.96));
+      color: #f5d88e;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 4px;
+      cursor: grab; box-shadow: 0 6px 20px rgba(0,0,0,0.68);
+      user-select: none; touch-action: none;
+    }
+    .v35-yt-handle:active { cursor: grabbing; }
+    .v35-yt-handle .v35-grip { display: grid; grid-template-columns: repeat(2, 3px); gap: 2px; opacity: 0.5; }
+    .v35-yt-handle .v35-grip i { width: 3px; height: 3px; border-radius: 50%; background: #f5d88e; display: block; }
+    .v35-yt-handle .v35-note { font-size: 14px; line-height: 1; }
+    .v35-yt-handle .v35-arrow { font-size: 13px; font-weight: 900; line-height: 1; opacity: 0.92; }
+
+    .v35-yt-panel {
+      width: 196px; padding: 8px;
+      border: 1.5px solid rgba(212, 175, 104, 0.78);
+      background: rgba(18, 7, 9, 0.95);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.8);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .v35-yt-panel #v31YtHiddenWrap {
+      width: 100% !important; height: 100px !important;
+      border-radius: 8px; overflow: hidden;
+      border: 1px solid rgba(212,175,104,0.35); background: #000;
+    }
+    .v35-yt-panel .v34-yt-row {
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .v35-yt-panel .v35-yt-btns {
+      display: flex; align-items: center; gap: 4px; width: 100%;
+    }
+    .v35-yt-panel #v31YtFloatToggle { flex: 1; }
+    .v35-yt-panel .v35-mini-btn {
+      background: rgba(36, 16, 20, 0.92) !important;
+      color: #f5d88e !important;
+      border: 1px solid rgba(212, 175, 104, 0.5) !important;
+      border-radius: 999px;
+      padding: 3px 7px;
+      font-size: 10.5px; font-weight: 800; cursor: pointer;
+    }
+
+    .v35-snap-guide {
+      position: fixed; top: 64px; bottom: 84px; width: 3px;
+      background: linear-gradient(180deg, transparent, rgba(245, 216, 142, 0.85), transparent);
+      opacity: 0; pointer-events: none; transition: opacity .14s ease; z-index: 940;
+    }
+    .v35-snap-guide.left { left: 2px; }
+    .v35-snap-guide.right { right: 2px; }
+    .v35-snap-guide.show { opacity: 1; }
+
+    /* 2. BGM 3-dot Menu: Never clipped or hidden behind bottom nav bar */
+    #ostScreen .container {
+      padding-bottom: 130px !important;
+    }
+    .v33-menu.v35-fixed-menu {
+      position: fixed !important;
+      top: auto !important;
+      bottom: auto !important;
+      right: 14px !important;
+      z-index: 1600 !important;
+      max-height: calc(100vh - 180px);
+      overflow-y: auto;
+    }
+
+    /* 3. Story Reader Quick Settings: Translucent + Font Size Slider */
+    #v18QuickSetPop {
+      background: rgba(16, 7, 10, 0.52) !important;
+      backdrop-filter: blur(4px) !important;
+      -webkit-backdrop-filter: blur(4px) !important;
+      border-color: rgba(212, 175, 104, 0.65) !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45) !important;
+    }
+    #v18QuickSetPop .v18-qs-lbl,
+    #v18QuickSetPop .v18-qs-head {
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92);
+    }
+    .dialogue-text, #dialogueText {
+      font-size: var(--lcb-dlg-fs, 16.5px) !important;
+    }
+  </style>
+
+  <script id="v35UpgradesJs">
+  (function(){
+    /* =======================================================
+       A. Optional Clockwork Tick-Tock SFX (Web Audio API)
+       ======================================================= */
+    let v35Ac = null;
+    function v35GetSfxEnabled() {
+      try { return localStorage.getItem('lcb_yt_drawer_sfx') !== '0'; } catch(e){ return true; }
+    }
+    function v35SetSfxEnabled(on) {
+      try { localStorage.setItem('lcb_yt_drawer_sfx', on ? '1' : '0'); } catch(e){}
+    }
+    function playTickTock(kind) {
+      if (!v35GetSfxEnabled()) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!v35Ac) v35Ac = new AC();
+        if (v35Ac.state === 'suspended') v35Ac.resume().catch(()=>{});
+        const now = v35Ac.currentTime;
+        const burst = (delay, freq, vol, dur) => {
+          const osc = v35Ac.createOscillator();
+          const gain = v35Ac.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + delay);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.42, now + delay + dur);
+          gain.gain.setValueAtTime(vol, now + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+          osc.connect(gain); gain.connect(v35Ac.destination);
+          osc.start(now + delay); osc.stop(now + delay + dur + 0.01);
+        };
+        if (kind === 'tick') burst(0, 1250, 0.065, 0.028);
+        else if (kind === 'tock') burst(0, 880, 0.065, 0.032);
+        else if (kind === 'snap') { burst(0, 1180, 0.06, 0.026); burst(0.065, 860, 0.06, 0.03); }
+        else burst(0, 1040, 0.045, 0.022);
+      } catch(e){}
+    }
+
+    /* =======================================================
+       B. Transform #v31YtFloatBar into Draggable Edge Drawer
+       ======================================================= */
+    const bar = document.getElementById('v31YtFloatBar');
+    if (bar && !bar.dataset.v35Init) {
+      bar.dataset.v35Init = '1';
+      const wrap = document.getElementById('v31YtHiddenWrap');
+      const titleEl = document.getElementById('v31YtFloatTitle');
+      const toggleBtn = document.getElementById('v31YtFloatToggle');
+      const oldMinBtn = document.getElementById('v34YtMinBtn');
+      if (oldMinBtn) oldMinBtn.style.display = 'none';
+
+      // Create edge guides
+      const guideL = document.createElement('div');
+      guideL.className = 'v35-snap-guide left';
+      const guideR = document.createElement('div');
+      guideR.className = 'v35-snap-guide right';
+      document.body.append(guideL, guideR);
+
+      // Build handle + panel
+      const handle = document.createElement('button');
+      handle.type = 'button';
+      handle.className = 'v35-yt-handle';
+      handle.title = 'Chạm để mở/rút · Kéo để di chuyển';
+      handle.innerHTML = '<span class="v35-grip"><i></i><i></i><i></i><i></i></span><span class="v35-note">♪</span><span class="v35-arrow" id="v35YtArrow">‹</span>';
+
+      const panel = document.createElement('div');
+      panel.className = 'v35-yt-panel';
+      if (wrap) panel.appendChild(wrap);
+      const row = document.createElement('div');
+      row.className = 'v34-yt-row';
+      if (titleEl) {
+        titleEl.style.maxWidth = '178px';
+        row.appendChild(titleEl);
+      }
+      const btns = document.createElement('div');
+      btns.className = 'v35-yt-btns';
+      const sfxBtn = document.createElement('button');
+      sfxBtn.type = 'button';
+      sfxBtn.className = 'v35-mini-btn';
+      sfxBtn.title = 'Bật/tắt tiếng tích tắc';
+      const swapBtn = document.createElement('button');
+      swapBtn.type = 'button';
+      swapBtn.className = 'v35-mini-btn';
+      swapBtn.textContent = '⇆';
+      swapBtn.title = 'Đổi góc trái/phải';
+      const tuckBtn = document.createElement('button');
+      tuckBtn.type = 'button';
+      tuckBtn.className = 'v35-mini-btn';
+      tuckBtn.textContent = '»';
+      tuckBtn.title = 'Rút gọn vào mép';
+
+      if (toggleBtn) btns.appendChild(toggleBtn);
+      btns.append(sfxBtn, swapBtn, tuckBtn);
+      row.appendChild(btns);
+      panel.appendChild(row);
+
+      bar.innerHTML = '';
+      bar.append(handle, panel);
+
+      let side = 'right';
+      try { if (localStorage.getItem('lcb_yt_drawer_side') === 'left') side = 'left'; } catch(e){}
+      let tucked = true;
+      let curTop = Math.round(window.innerHeight * 0.56);
+      try {
+        const st = Number(localStorage.getItem('lcb_yt_drawer_top'));
+        if (st > 60 && st < window.innerHeight - 100) curTop = st;
+      } catch(e){}
+
+      function clampTop(y) {
+        const h = Math.max(82, bar.offsetHeight || 110);
+        return Math.max(64, Math.min(Math.max(64, window.innerHeight - 92 - h), y));
+      }
+
+      function syncDrawer() {
+        curTop = clampTop(curTop);
+        bar.style.top = curTop + 'px';
+        bar.style.transform = '';
+        bar.classList.toggle('v35-side-right', side === 'right');
+        bar.classList.toggle('v35-side-left', side === 'left');
+        bar.classList.toggle('v35-tucked', tucked);
+        const arr = document.getElementById('v35YtArrow');
+        if (side === 'right') {
+          bar.style.left = ''; bar.style.right = '0px';
+          if (arr) arr.textContent = tucked ? '‹' : '›';
+          tuckBtn.textContent = '»';
+        } else {
+          bar.style.right = ''; bar.style.left = '0px';
+          if (arr) arr.textContent = tucked ? '›' : '‹';
+          tuckBtn.textContent = '«';
+        }
+        sfxBtn.textContent = v35GetSfxEnabled() ? '🔔' : '🔕';
+        try {
+          localStorage.setItem('lcb_yt_drawer_side', side);
+          localStorage.setItem('lcb_yt_drawer_top', String(Math.round(curTop)));
+        } catch(e){}
+      }
+
+      // Pointer drag & snap
+      let drag = false, moved = false, sx = 0, sy = 0, sTop = 0, sLeft = 0, previewSide = side;
+      handle.addEventListener('pointerdown', (e) => {
+        drag = true; moved = false;
+        sx = e.clientX; sy = e.clientY;
+        const r = handle.getBoundingClientRect();
+        sTop = bar.offsetTop; sLeft = r.left;
+        try { handle.setPointerCapture(e.pointerId); } catch(err){}
+      });
+      handle.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        if (!moved && Math.hypot(dx, dy) > 6) {
+          moved = true;
+          bar.classList.add('v35-dragging', 'v35-free-drag');
+          bar.style.transform = 'none';
+          bar.style.right = 'auto';
+        }
+        if (!moved) return;
+        const nl = Math.max(2, Math.min(window.innerWidth - 38, sLeft + dx));
+        const nt = clampTop(sTop + dy);
+        bar.style.left = nl + 'px';
+        bar.style.top = nt + 'px';
+        previewSide = (nl + 18) < (window.innerWidth / 2) ? 'left' : 'right';
+        guideL.classList.toggle('show', previewSide === 'left');
+        guideR.classList.toggle('show', previewSide === 'right');
+      });
+      function finishDrag() {
+        if (!drag) return;
+        drag = false;
+        guideL.classList.remove('show');
+        guideR.classList.remove('show');
+        if (moved) {
+          side = previewSide;
+          curTop = parseFloat(bar.style.top) || curTop;
+          bar.classList.remove('v35-dragging', 'v35-free-drag');
+          playTickTock('snap');
+          syncDrawer();
+        } else {
+          tucked = !tucked;
+          playTickTock(tucked ? 'tock' : 'tick');
+          syncDrawer();
+        }
+      }
+      handle.addEventListener('pointerup', finishDrag);
+      handle.addEventListener('pointercancel', finishDrag);
+
+      tuckBtn.onclick = () => { tucked = true; playTickTock('tock'); syncDrawer(); };
+      swapBtn.onclick = () => { side = side === 'right' ? 'left' : 'right'; playTickTock('snap'); syncDrawer(); };
+      sfxBtn.onclick = () => {
+        const next = !v35GetSfxEnabled();
+        v35SetSfxEnabled(next);
+        syncDrawer();
+        if (next) playTickTock('tick');
+      };
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => playTickTock('tap'));
+      }
+      window.addEventListener('resize', syncDrawer);
+      syncDrawer();
+    }
+
+    /* =======================================================
+       C. Smart BGM 3-dot Menu Positioning (Never Behind Nav Bar)
+       ======================================================= */
+    function getBottomDockTop() {
+      const dock = document.querySelector('#ostScreen .bottom-nav, .app-nav, .bottom-nav, .v12-dock, nav');
+      if (dock) {
+        const r = dock.getBoundingClientRect();
+        if (r.height > 20 && r.top > 200) return r.top;
+      }
+      return window.innerHeight - 102;
+    }
+
+    function positionOpenBgmMenu() {
+      const openMenu = document.querySelector('.v33-menu.open');
+      if (!openMenu) return;
+      const wrap = openMenu.closest('.v33-dot-wrap');
+      const btn = wrap ? wrap.querySelector('.v33-dot-btn') : null;
+      if (!btn) return;
+      const r = btn.getBoundingClientRect();
+      const dockTop = getBottomDockTop();
+      const safeTop = 64;
+      const menuH = Math.min(openMenu.scrollHeight || 220, dockTop - safeTop - 16);
+      openMenu.classList.add('v35-fixed-menu');
+      const spaceBelow = dockTop - r.bottom - 10;
+      const spaceAbove = r.top - safeTop - 10;
+
+      if (spaceBelow >= menuH) {
+        openMenu.style.top = (r.bottom + 6) + 'px';
+        openMenu.style.bottom = 'auto';
+      } else if (spaceAbove >= menuH || spaceAbove >= spaceBelow) {
+        const topPos = Math.max(safeTop, r.top - menuH - 6);
+        openMenu.style.top = topPos + 'px';
+        openMenu.style.bottom = 'auto';
+      } else {
+        openMenu.style.top = Math.max(safeTop, dockTop - menuH - 8) + 'px';
+        openMenu.style.bottom = 'auto';
+      }
+      const rightOffset = Math.max(10, window.innerWidth - r.right);
+      openMenu.style.right = rightOffset + 'px';
+      openMenu.style.left = 'auto';
+      openMenu.style.maxHeight = Math.max(140, dockTop - safeTop - 16) + 'px';
+    }
+
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.closest && e.target.closest('.v33-dot-btn')) {
+        setTimeout(positionOpenBgmMenu, 0);
+        setTimeout(positionOpenBgmMenu, 40);
+      }
+    });
+    window.addEventListener('scroll', positionOpenBgmMenu, true);
+    window.addEventListener('resize', positionOpenBgmMenu);
+
+    /* =======================================================
+       D. Quick Settings Popup: Font Size Slider + Click Outside
+       ======================================================= */
+    const qsPop = document.getElementById('v18QuickSetPop');
+    if (qsPop) {
+      // Load saved font size immediately
+      const savedFs = Number(localStorage.getItem('lcb_dlg_fs'));
+      const initFs = (!isNaN(savedFs) && savedFs >= 12 && savedFs <= 26) ? savedFs : 16.5;
+      document.documentElement.style.setProperty('--lcb-dlg-fs', initFs + 'px');
+
+      if (!document.getElementById('v35QsFontRow')) {
+        const row = document.createElement('div');
+        row.id = 'v35QsFontRow';
+        row.className = 'v18-qs-row';
+        row.innerHTML = `
+          <div class="v18-qs-lbl"><span>🔤 Cỡ chữ truyện</span><strong id="v35QsFsVal">${initFs}px</strong></div>
+          <input type="range" class="o2-range" id="v35QsFsRange" min="13" max="24" step="0.5" value="${initFs}" />
+        `;
+        const head = qsPop.querySelector('.v18-qs-head');
+        if (head && head.nextSibling) qsPop.insertBefore(row, head.nextSibling);
+        else qsPop.appendChild(row);
+
+        const fsRange = document.getElementById('v35QsFsRange');
+        const fsVal = document.getElementById('v35QsFsVal');
+        fsRange?.addEventListener('input', () => {
+          const val = Math.max(13, Math.min(24, Number(fsRange.value) || 16.5));
+          document.documentElement.style.setProperty('--lcb-dlg-fs', val + 'px');
+          try { localStorage.setItem('lcb_dlg_fs', String(val)); } catch(e){}
+          if (fsVal) fsVal.textContent = val + 'px';
+        });
+      }
+
+      // Close Quick Settings automatically when tapping/clicking anywhere outside it
+      document.addEventListener('pointerdown', (e) => {
+        if (!qsPop.classList.contains('open')) return;
+        const target = e.target;
+        if (target && target.closest && (target.closest('#v18QuickSetPop') || target.closest('#v18QuickSetBtn'))) return;
+        qsPop.classList.remove('open');
+      }, true);
+    }
+  })();
+  </script>
+
+
+  <script id="v36IntroAndYtAutoJs">
+  (function(){
+    // 1. Render Clock Glow Hold Time selector pills inside Settings
+    const host = document.getElementById('v36IntroGlowOpts');
+    if (host) {
+      const OPTIONS = [
+        { ms: 0,    label: 'Gốc (0s)' },
+        { ms: 250,  label: '+0.25s' },
+        { ms: 500,  label: '+0.5s' },
+        { ms: 750,  label: '+0.75s' },
+        { ms: 1000, label: '+1.0s' }
+      ];
+      function getCur() {
+        try {
+          const raw = localStorage.getItem('lcb_intro_glow_extra');
+          const v = raw === null ? 250 : Number(raw);
+          return isNaN(v) ? 250 : v;
+        } catch(e){ return 250; }
+      }
+      function render() {
+        const cur = getCur();
+        host.innerHTML = '';
+        OPTIONS.forEach(o => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = o.label;
+          b.style.cssText = 'border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:800;cursor:pointer;border:1px solid ' +
+            (cur === o.ms ? '#f5d88e;background:rgba(139,30,36,0.9);color:#fff;' : 'rgba(212,175,104,0.42);background:rgba(30,13,16,0.85);color:#dfd0ba;');
+          b.onclick = () => {
+            try { localStorage.setItem('lcb_intro_glow_extra', String(o.ms)); } catch(e){}
+            render();
+            if (typeof showToast === 'function') showToast('Thời gian sáng đồng hồ: ' + o.label);
+          };
+          host.appendChild(b);
+        });
+      }
+      render();
+    }
+
+    // 2. Also unlock/kick YouTube playback on the first user interaction after switching zones
+    document.addEventListener('pointerdown', () => {
+      if (typeof bgmUserMuted !== 'undefined' && bgmUserMuted) return;
+      const bar = document.getElementById('v31YtFloatBar');
+      const ifr = document.getElementById('v31YtGlobalIframe');
+      if (bar && bar.classList.contains('show') && ifr && ifr.contentWindow && ifr.src) {
+        try { ifr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*'); } catch(e){}
+      }
+    }, { capture: true, passive: true });
+  })();
+  </script>
+
+  <!-- BGM Delete Confirmation Modal -->
+  <style id="v38BgmConfirmCss">
+    #v38BgmConfirmOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(8, 4, 6, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    #v38BgmConfirmOverlay.open {
+      display: flex;
+    }
+    .v38-confirm-box {
+      width: min(340px, 100%);
+      background: linear-gradient(160deg, rgba(28, 16, 19, 0.98), rgba(16, 10, 12, 0.98));
+      border: 1px solid rgba(226, 192, 125, 0.35);
+      border-radius: 14px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+      color: #f4ebd8;
+      text-align: center;
+      font-family: inherit;
+    }
+    .v38-confirm-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f3d58d;
+      margin-bottom: 8px;
+      letter-spacing: 0.02em;
+    }
+    .v38-confirm-msg {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: rgba(244, 235, 216, 0.88);
+      margin-bottom: 16px;
+      word-break: break-word;
+    }
+    .v38-confirm-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    .v38-confirm-btn {
+      flex: 1;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .v38-confirm-btn:active {
+      transform: scale(0.97);
+    }
+    .v38-confirm-cancel {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f4ebd8;
+    }
+    .v38-confirm-del {
+      background: linear-gradient(135deg, #b83b3b, #8c2323);
+      border-color: rgba(255, 130, 130, 0.45);
+      color: #fff5f5;
+    }
+  </style>
+  <div id="v38BgmConfirmOverlay" role="dialog" aria-modal="true" aria-labelledby="v38BgmConfirmTitle">
+    <div class="v38-confirm-box">
+      <div class="v38-confirm-title" id="v38BgmConfirmTitle">Xác nhận xóa BGM</div>
+      <div class="v38-confirm-msg" id="v38BgmConfirmMsg">Bạn có chắc muốn xóa bài này khỏi danh sách BGM?</div>
+      <div class="v38-confirm-actions">
+        <button type="button" class="v38-confirm-btn v38-confirm-cancel" id="v38BgmConfirmCancel">Hủy</button>
+        <button type="button" class="v38-confirm-btn v38-confirm-del" id="v38BgmConfirmOk">Xóa</button>
+      </div>
+    </div>
+  </div>
+  <script id="v38BgmConfirmJs">
+  (function() {
+    let pendingCb = null;
+    const overlay = document.getElementById('v38BgmConfirmOverlay');
+    const msgEl = document.getElementById('v38BgmConfirmMsg');
+    const cancelBtn = document.getElementById('v38BgmConfirmCancel');
+    const okBtn = document.getElementById('v38BgmConfirmOk');
+
+    function close() {
+      pendingCb = null;
+      if (overlay) overlay.classList.remove('open');
+    }
+
+    if (cancelBtn) cancelBtn.onclick = close;
+    if (overlay) overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) close();
+    });
+    if (okBtn) okBtn.onclick = () => {
+      const cb = pendingCb;
+      close();
+      if (typeof cb === 'function') cb();
+    };
+
+    window.confirmDeleteBgm = function(title, onConfirmed) {
+      const clean = (title || 'bài này').trim();
+      if (!overlay || !msgEl) {
+        if (window.confirm('Bạn có chắc muốn xóa "' + clean + '" khỏi danh sách BGM?')) {
+          if (typeof onConfirmed === 'function') onConfirmed();
+        }
+        return;
+      }
+      msgEl.textContent = 'Bạn có chắc muốn xóa "' + clean + '" khỏi danh sách BGM?';
+      pendingCb = onConfirmed;
+      overlay.classList.add('open');
+    };
   })();
   </script>
 </body>
