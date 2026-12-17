@@ -3659,18 +3659,41 @@
   </style>
   <script id="v44AudioResumeGuard">
   (function() {
-    window.__lcbAudioCtxs = window.__lcbAudioCtxs || [];
-    function resumeKnown() {
+    let sharedAc = null;
+    function getSharedAudioCtx() {
       try {
-        if (window.v35Ac && window.v35Ac.state === 'suspended') window.v35Ac.resume().catch(function(){});
-        if (window._unlockAc && window._unlockAc.state === 'suspended') window._unlockAc.resume().catch(function(){});
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!sharedAc || sharedAc.state === 'closed') {
+          sharedAc = new AC();
+        }
+        if (sharedAc.state === 'suspended' || sharedAc.state === 'interrupted') {
+          sharedAc.resume().catch(function(){});
+        }
+        return sharedAc;
+      } catch (e) { return null; }
+    }
+    function resumeShared() {
+      try {
+        if (sharedAc && (sharedAc.state === 'suspended' || sharedAc.state === 'interrupted')) {
+          sharedAc.resume().catch(function(){});
+        }
       } catch (e) {}
     }
-    window.__lcbResumeAllAudio = resumeKnown;
+    window.__getSharedAudioCtx = getSharedAudioCtx;
+    window.__lcbResumeAllAudio = resumeShared;
     document.addEventListener('visibilitychange', function() {
-      if (document.visibilityState === 'visible') resumeKnown();
+      if (document.visibilityState === 'visible') resumeShared();
     });
-    window.addEventListener('pageshow', resumeKnown);
+    window.addEventListener('pageshow', resumeShared);
+    ['pointerdown', 'touchstart'].forEach(function(evt) {
+      document.addEventListener(evt, function() {
+        if (!sharedAc) return;
+        if (sharedAc.state === 'suspended' || sharedAc.state === 'interrupted') {
+          sharedAc.resume().catch(function(){});
+        }
+      }, { passive: true });
+    });
   })();
   </script>
 </head>
@@ -3692,8 +3715,17 @@
       const sp = document.getElementById('launchSplash');
       if (sp) sp.classList.add('done');
     }
-    setTimeout(dismissSplash, 6500);
-    setTimeout(() => {
+    setTimeout(function() {
+      const sp = document.getElementById('launchSplash');
+      const clk = document.getElementById('lsClockWrap');
+      if (sp && !sp.classList.contains('done') && clk && !clk.innerHTML.trim()) {
+        if (typeof window.replayLaunchIntro === 'function') {
+          try { window.replayLaunchIntro(); } catch (e) { dismissSplash(); }
+        }
+      }
+    }, 900);
+    setTimeout(dismissSplash, 7000);
+    setTimeout(function() {
       const sp = document.getElementById('launchSplash');
       if (sp && !sp.classList.contains('done')) {
         sp.addEventListener('click', dismissSplash, { once: true });
@@ -6073,18 +6105,28 @@
         bgmScreenObs.observe(s, { attributes: true, attributeFilter: ['class'] });
       });
 
-      // 2. Auto-pause BGM immediately when user exits / backgrounds the app (no background audio leak on iPhone/Tablet!)
+      // 2. Auto-pause ALL BGM (native + custom + YouTube iframe) immediately when user exits / backgrounds the app
       let pausedByBg = false;
       function pauseForBackground() {
-        const activePlaying = bgmPlaying && ((!bgmAudio.paused && !customMode) || (!customAudio.paused && customMode));
-        if (activePlaying) {
+        const nativeActive = (!bgmAudio.paused || !customAudio.paused);
+        if (nativeActive && bgmPlaying && !bgmUserMuted) {
           pausedByBg = true;
-          bgmAudio.pause();
-          customAudio.pause();
         }
+        try { bgmAudio.pause(); } catch (e) {}
+        try { customAudio.pause(); } catch (e) {}
+        try {
+          const ifr = document.getElementById('v31YtGlobalIframe');
+          if (ifr && ifr.contentWindow) {
+            ifr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
+          }
+        } catch (e) {}
       }
       function resumeFromBackground() {
-        if (pausedByBg && !bgmUserMuted) {
+        if (window.__v46YtManualPaused || bgmUserMuted) {
+          pausedByBg = false;
+          return;
+        }
+        if (pausedByBg) {
           pausedByBg = false;
           const el = customMode ? customAudio : bgmAudio;
           const p = el.play();
@@ -6116,7 +6158,7 @@
           if (!sfxCtx) {
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return null;
-            sfxCtx = new AC();
+            sfxCtx = (window.__getSharedAudioCtx && window.__getSharedAudioCtx()) || new AC();
 
             // Gentle master compressor so ticks & chime stay crisp, loud, and zero clipping
             sfxComp = sfxCtx.createDynamicsCompressor();
@@ -6147,7 +6189,7 @@
             sfxReverb.buffer = ir;
             sfxReverb.connect(sfxComp);
           }
-          if (sfxCtx.state === 'suspended') sfxCtx.resume().catch(() => {});
+          if ((sfxCtx.state === 'suspended' || sfxCtx.state === 'interrupted')) sfxCtx.resume().catch(() => {});
           return sfxCtx;
         } catch (e) { return null; }
       }
@@ -6386,13 +6428,13 @@
           if (!uiCtx) {
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return null;
-            uiCtx = new AC();
+            uiCtx = (window.__getSharedAudioCtx && window.__getSharedAudioCtx()) || new AC();
             uiComp = uiCtx.createDynamicsCompressor();
             uiComp.threshold.value = -10;
             uiComp.ratio.value = 4;
             uiComp.connect(uiCtx.destination);
           }
-          if (uiCtx.state === 'suspended') uiCtx.resume().catch(() => {});
+          if ((uiCtx.state === 'suspended' || uiCtx.state === 'interrupted')) uiCtx.resume().catch(() => {});
           return uiCtx;
         } catch (e) { return null; }
       }
@@ -6803,13 +6845,13 @@
           if (!v9Ctx) {
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return null;
-            v9Ctx = new AC();
+            v9Ctx = (window.__getSharedAudioCtx && window.__getSharedAudioCtx()) || new AC();
             v9Comp = v9Ctx.createDynamicsCompressor();
             v9Comp.threshold.value = -9;
             v9Comp.ratio.value = 4.5;
             v9Comp.connect(v9Ctx.destination);
           }
-          if (v9Ctx.state === 'suspended') v9Ctx.resume().catch(() => {});
+          if ((v9Ctx.state === 'suspended' || v9Ctx.state === 'interrupted')) v9Ctx.resume().catch(() => {});
           return v9Ctx;
         } catch (e) { return null; }
       }
@@ -7114,7 +7156,7 @@
         if (!v11Ctx) {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return null;
-          v11Ctx = new AC();
+          v11Ctx = (window.__getSharedAudioCtx && window.__getSharedAudioCtx()) || new AC();
           const lowShelf = v11Ctx.createBiquadFilter();
           lowShelf.type = 'lowshelf';
           lowShelf.frequency.value = 150;
@@ -7149,7 +7191,7 @@
             }
           }
         }
-        if (v11Ctx.state === 'suspended') v11Ctx.resume().catch(() => {});
+        if ((v11Ctx.state === 'suspended' || v11Ctx.state === 'interrupted')) v11Ctx.resume().catch(() => {});
         return v11Ctx;
       }
 
@@ -8121,8 +8163,8 @@
 
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
-        if (!v16SliderCtx) v16SliderCtx = new AC();
-        if (v16SliderCtx.state === 'suspended') v16SliderCtx.resume().catch(() => {});
+        if (!v16SliderCtx) v16SliderCtx = (window.__getSharedAudioCtx && window.__getSharedAudioCtx()) || new AC();
+        if ((v16SliderCtx.state === 'suspended' || v16SliderCtx.state === 'interrupted')) v16SliderCtx.resume().catch(() => {});
 
         const t = v16SliderCtx.currentTime + 0.004;
         const n = Math.max(0, Math.min(1, Number(norm01) || 0.5));
@@ -8550,7 +8592,7 @@
         if (!shCtx) {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return null;
-          shCtx = new AC();
+          shCtx = (window.__getSharedAudioCtx && window.__getSharedAudioCtx()) || new AC();
           const sr = shCtx.sampleRate;
           shNoise = shCtx.createBuffer(1, Math.floor(sr * 1.0), sr);
           const nd = shNoise.getChannelData(0);
@@ -8568,7 +8610,7 @@
             }
           }
         }
-        if (shCtx.state === 'suspended') shCtx.resume().catch(() => {});
+        if ((shCtx.state === 'suspended' || shCtx.state === 'interrupted')) shCtx.resume().catch(() => {});
         return shCtx;
       }
 
@@ -8924,8 +8966,8 @@
 
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
-        if (!liveShutterCtx) liveShutterCtx = new AC();
-        if (liveShutterCtx.state === 'suspended') liveShutterCtx.resume().catch(() => {});
+        if (!liveShutterCtx) liveShutterCtx = (window.__getSharedAudioCtx && window.__getSharedAudioCtx()) || new AC();
+        if ((liveShutterCtx.state === 'suspended' || liveShutterCtx.state === 'interrupted')) liveShutterCtx.resume().catch(() => {});
 
         ensurePreRenderedShutter().then(buf => {
           if (!buf || !liveShutterCtx) return;
@@ -10292,8 +10334,8 @@
         }
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
-        if (!v27Ac) v27Ac = new AC();
-        if (v27Ac.state === 'suspended') v27Ac.resume().catch(() => {});
+        if (!v27Ac) v27Ac = (window.__getSharedAudioCtx && window.__getSharedAudioCtx()) || new AC();
+        if ((v27Ac.state === 'suspended' || v27Ac.state === 'interrupted')) v27Ac.resume().catch(() => {});
         return v27Ac;
       } catch (e) { return null; }
     }
@@ -10638,8 +10680,8 @@
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) {
-          if (!window._unlockAc) window._unlockAc = new AC();
-          if (window._unlockAc.state === 'suspended') window._unlockAc.resume().catch(() => {});
+          if (!window._unlockAc) window._unlockAc = (window.__getSharedAudioCtx && window.__getSharedAudioCtx()) || new AC();
+          if ((window._unlockAc.state === 'suspended' || window._unlockAc.state === 'interrupted')) window._unlockAc.resume().catch(() => {});
         }
       } catch (e) {}
     }
@@ -13407,8 +13449,8 @@
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
-        if (!v35Ac) v35Ac = new AC();
-        if (v35Ac.state === 'suspended') v35Ac.resume().catch(()=>{});
+        if (!v35Ac) v35Ac = (window.__getSharedAudioCtx && window.__getSharedAudioCtx()) || new AC();
+        if ((v35Ac.state === 'suspended' || v35Ac.state === 'interrupted')) v35Ac.resume().catch(()=>{});
         const now = v35Ac.currentTime;
         const burst = (delay, freq, vol, dur) => {
           const osc = v35Ac.createOscillator();
