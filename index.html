@@ -3698,6 +3698,64 @@
     });
   })();
   </script>
+
+  <style id="v49ReaderBarScaleCss">
+    :root { --lcb-reader-bar-scale: 1; }
+    #readerView .lcb-bottom-toolbar {
+      padding-top: calc(6px * var(--lcb-reader-bar-scale)) !important;
+      padding-right: 8px !important;
+      padding-bottom: calc(8px * var(--lcb-reader-bar-scale) + env(safe-area-inset-bottom, 0px)) !important;
+      padding-left: 8px !important;
+      gap: calc(6px * var(--lcb-reader-bar-scale)) !important;
+    }
+    #readerView .lcb-bottom-toolbar .crimson-dock {
+      height: auto !important;
+      min-height: calc(50px * var(--lcb-reader-bar-scale)) !important;
+      gap: calc(5px * var(--lcb-reader-bar-scale)) !important;
+      padding: calc(4px * var(--lcb-reader-bar-scale)) calc(5px * var(--lcb-reader-bar-scale)) !important;
+    }
+    #readerView .lcb-bottom-toolbar .crimson-dock .dock-tile {
+      height: calc(42px * var(--lcb-reader-bar-scale)) !important;
+      min-height: 0 !important;
+      padding: calc(3px * var(--lcb-reader-bar-scale)) 2px !important;
+      gap: calc(2px * var(--lcb-reader-bar-scale)) !important;
+    }
+    #readerView .lcb-bottom-toolbar .crimson-dock .dock-icon {
+      font-size: calc(15px * var(--lcb-reader-bar-scale)) !important;
+      line-height: 1 !important;
+    }
+    #readerView .lcb-bottom-toolbar .crimson-dock .dock-label {
+      font-size: calc(9.5px * var(--lcb-reader-bar-scale)) !important;
+      line-height: 1.05 !important;
+      white-space: nowrap !important;
+    }
+    #readerView .lcb-bottom-toolbar .status-module {
+      height: calc(36px * var(--lcb-reader-bar-scale)) !important;
+      min-height: 0 !important;
+      padding: calc(4px * var(--lcb-reader-bar-scale)) calc(10px * var(--lcb-reader-bar-scale)) !important;
+      gap: calc(8px * var(--lcb-reader-bar-scale)) !important;
+    }
+    #readerView .lcb-bottom-toolbar .ep-label {
+      font-size: calc(9px * var(--lcb-reader-bar-scale)) !important;
+    }
+    #readerView .lcb-bottom-toolbar .ep-num {
+      font-size: calc(19px * var(--lcb-reader-bar-scale)) !important;
+      line-height: 1 !important;
+    }
+    #readerView .lcb-bottom-toolbar .enk-bar {
+      height: calc(18px * var(--lcb-reader-bar-scale)) !important;
+    }
+    #readerView .lcb-bottom-toolbar .enk-val {
+      font-size: calc(12px * var(--lcb-reader-bar-scale)) !important;
+    }
+    #readerView .lcb-bottom-toolbar .words-tag {
+      font-size: calc(8px * var(--lcb-reader-bar-scale)) !important;
+    }
+    #readerView .lcb-bottom-toolbar .words-num {
+      font-size: calc(17px * var(--lcb-reader-bar-scale)) !important;
+      line-height: 1 !important;
+    }
+  </style>
 </head>
 <body>
 <!-- == LAUNCH_SPLASH_HTML_START == -->
@@ -4120,6 +4178,17 @@
               <button type="button" class="v39-spd-btn" data-spd="slow">Chậm</button>
               <button type="button" class="v39-spd-btn" data-spd="normal">Vừa</button>
               <button type="button" class="v39-spd-btn" data-spd="fast">Nhanh</button>
+            </div>
+          </div>
+          <div class="v39-intro-spd-row" id="v48IntroAudioRow" style="display:flex;flex-direction:column;align-items:stretch;gap:7px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);">
+            <span style="font-size:12.5px;color:rgba(244,235,216,0.78);">Âm thanh intro</span>
+            <div class="v39-spd-seg" role="group" aria-label="Âm thanh intro" style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">
+              <button type="button" class="v39-spd-btn" data-amode="oak" style="padding:5px 4px;font-size:11.5px;white-space:nowrap;">Gỗ ấm</button>
+              <button type="button" class="v39-spd-btn" data-amode="classic" style="padding:5px 4px;font-size:11.5px;white-space:nowrap;">Tích tắc cổ</button>
+              <button type="button" class="v39-spd-btn" data-amode="crisp" style="padding:5px 4px;font-size:11.5px;white-space:nowrap;">Kim loại</button>
+              <button type="button" class="v39-spd-btn" data-amode="windup" style="padding:5px 4px;font-size:11.5px;white-space:nowrap;">Dây cót</button>
+              <button type="button" class="v39-spd-btn" data-amode="bell" style="padding:5px 4px;font-size:11.5px;white-space:nowrap;">Chỉ chuông</button>
+              <button type="button" class="v39-spd-btn" data-amode="off" style="padding:5px 4px;font-size:11.5px;white-space:nowrap;">Tắt</button>
             </div>
           </div>
         </div>
@@ -5773,6 +5842,12 @@
         }, glow2At));
 
         lsTimers.push(setTimeout(() => {
+          if (typeof window.playIntroTickSfx === 'function') window.playIntroTickSfx(true);
+        }, Math.max(60, glow2At - sc(720))));
+        lsTimers.push(setTimeout(() => {
+          if (typeof window.playIntroTickSfx === 'function') window.playIntroTickSfx(false);
+        }, Math.max(120, glow2At - sc(360))));
+        lsTimers.push(setTimeout(() => {
           if (typeof window.playMainMenuClockSfx === 'function') {
             window.playMainMenuClockSfx();
           }
@@ -6276,11 +6351,137 @@
       let menuSfxBusyUntil = Date.now() + MENU_SFX_TOTAL_MS;
       let menuSfxBgmTimer = null;
 
-      window.playMainMenuClockSfx = function() {
+      function getIntroAudioMode() {
+        try {
+          const m = localStorage.getItem('lcb_intro_audio_mode');
+          if (m === 'oak' || m === 'classic' || m === 'crisp' || m === 'windup' || m === 'bell' || m === 'off') return m;
+        } catch (e) {}
+        return 'classic';
+      }
+      function classicPocketTick(ctx, t, isTick, vol) {
+        const dest = sfxComp || ctx.destination;
+        const sr = ctx.sampleRate;
+        const len = Math.max(1, Math.floor(sr * 0.022));
+        const buf = ctx.createBuffer(1, len, sr);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          const env = i < sr * 0.0008 ? 1.0 : Math.exp(-(i - sr * 0.0008) / (sr * 0.0036));
+          d[i] = (Math.random() * 2 - 1) * env;
+        }
+        // Steady dry mechanical wall/pocket-watch tick-tock (clean wooden-metal click, minimal ring)
+        [
+          { f: isTick ? 3900 : 3050, q: 6.0, g: vol * 1.25 },
+          { f: isTick ? 1850 : 1420, q: 7.5, g: vol * 1.05 },
+          { f: isTick ? 620  : 480,  q: 8.0, g: vol * 0.85 }
+        ].forEach(layer => {
+          const s = ctx.createBufferSource(); s.buffer = buf;
+          const flt = ctx.createBiquadFilter();
+          flt.type = 'bandpass'; flt.frequency.setValueAtTime(layer.f, t); flt.Q.value = layer.q;
+          const gn = ctx.createGain(); gn.gain.setValueAtTime(layer.g, t);
+          s.connect(flt); flt.connect(gn); gn.connect(dest);
+          s.start(t); s.stop(t + 0.026);
+        });
+      }
+      window.getIntroAudioMode = getIntroAudioMode;
+
+      function crispEscapementTick(ctx, t, isTick, vol) {
+        const dest = sfxComp || ctx.destination;
+        const sr = ctx.sampleRate;
+        const len = Math.max(1, Math.floor(sr * 0.016));
+        const buf = ctx.createBuffer(1, len, sr);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          const env = i < sr * 0.0012 ? 1.0 : Math.exp(-(i - sr * 0.0012) / (sr * 0.0028));
+          d[i] = (Math.random() * 2 - 1) * env;
+        }
+        // Crisp high metallic snap + bright brass rim + tight wood body
+        [
+          { f: isTick ? 4400 : 3550, q: 3.2, g: vol * 1.15 },
+          { f: isTick ? 2150 : 1720, q: 4.5, g: vol * 0.90 },
+          { f: isTick ? 740  : 560,  q: 5.5, g: vol * 0.72 }
+        ].forEach(layer => {
+          const s = ctx.createBufferSource(); s.buffer = buf;
+          const flt = ctx.createBiquadFilter();
+          flt.type = 'bandpass'; flt.frequency.setValueAtTime(layer.f, t); flt.Q.value = layer.q;
+          const gn = ctx.createGain(); gn.gain.setValueAtTime(layer.g, t);
+          s.connect(flt); flt.connect(gn); gn.connect(dest);
+          s.start(t); s.stop(t + 0.024);
+        });
+        // Short bright metallic ping transient
+        const osc = ctx.createOscillator(), og = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isTick ? 1680 : 1280, t);
+        osc.frequency.exponentialRampToValueAtTime(isTick ? 920 : 690, t + 0.018);
+        og.gain.setValueAtTime(0.0001, t);
+        og.gain.linearRampToValueAtTime(vol * 0.55, t + 0.001);
+        og.gain.exponentialRampToValueAtTime(0.0001, t + 0.022);
+        osc.connect(og); og.connect(dest);
+        osc.start(t); osc.stop(t + 0.028);
+      }
+
+      function windupRatchetBurst(ctx, t0, vol) {
+        const dest = sfxComp || ctx.destination;
+        const sr = ctx.sampleRate;
+        const clicks = 9;
+        for (let k = 0; k < clicks; k++) {
+          const ct = t0 + k * 0.056 + (k > 5 ? 0.008 : 0);
+          const len = Math.max(1, Math.floor(sr * 0.018));
+          const buf = ctx.createBuffer(1, len, sr);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            const env = i < sr * 0.0009 ? 1.0 : Math.exp(-(i - sr * 0.0009) / (sr * 0.0029));
+            d[i] = (Math.random() * 2 - 1) * env;
+          }
+          const pitchLift = 1 + k * 0.032;
+          [
+            { f: 2650 * pitchLift, q: 4.8, g: vol * 0.95 },
+            { f: 1120 * pitchLift, q: 6.2, g: vol * 0.72 }
+          ].forEach(layer => {
+            const s = ctx.createBufferSource(); s.buffer = buf;
+            const flt = ctx.createBiquadFilter();
+            flt.type = 'bandpass'; flt.frequency.setValueAtTime(layer.f, ct); flt.Q.value = layer.q;
+            const gn = ctx.createGain(); gn.gain.setValueAtTime(layer.g, ct);
+            s.connect(flt); flt.connect(gn); gn.connect(dest);
+            s.start(ct); s.stop(ct + 0.022);
+          });
+          // Subtle metallic gear tooth ping
+          const osc = ctx.createOscillator(), og = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1480 * pitchLift, ct);
+          osc.frequency.exponentialRampToValueAtTime(760 * pitchLift, ct + 0.016);
+          og.gain.setValueAtTime(0.0001, ct);
+          og.gain.linearRampToValueAtTime(vol * 0.34, ct + 0.0012);
+          og.gain.exponentialRampToValueAtTime(0.0001, ct + 0.019);
+          osc.connect(og); og.connect(dest);
+          osc.start(ct); osc.stop(ct + 0.024);
+        }
+      }
+
+      window.playIntroTickSfx = function(isTick) {
+        try { if (localStorage.getItem('lcb_sfx_enabled') === '0') return; } catch (e) {}
+        const mode = getIntroAudioMode();
+        if (mode === 'windup') {
+          if (!isTick) return; // play full winding burst once on first trigger
+          const ctx = getSfxCtx();
+          if (!ctx) return;
+          windupRatchetBurst(ctx, ctx.currentTime + 0.01, 0.34);
+          return;
+        }
+        if (mode !== 'oak' && mode !== 'classic' && mode !== 'crisp') return;
         const ctx = getSfxCtx();
         if (!ctx) return;
         const t0 = ctx.currentTime + 0.01;
-        airyBrassChime(ctx, t0, 392.00, 1.20, 0.38); // Pure G4 brass chime only (vol=38%, dur=1.2s)
+        if (mode === 'oak') oakTick(ctx, t0, !!isTick, isTick ? 0.26 : 0.22);
+        else if (mode === 'classic') classicPocketTick(ctx, t0, !!isTick, isTick ? 0.36 : 0.32);
+        else crispEscapementTick(ctx, t0, !!isTick, isTick ? 0.34 : 0.29);
+      };
+
+      window.playMainMenuClockSfx = function() {
+        if (getIntroAudioMode() === 'off') return;
+        const ctx = getSfxCtx();
+        if (!ctx) return;
+        const t0 = ctx.currentTime + 0.01;
+        airyBrassChime(ctx, t0, 392.00, 1.20, 0.38); // G4 brass chime (vol=38%, dur=1.2s)
       };
 
       /* 2. Delay Main Menu OST until Menu Opening SFX finishes cleanly */
@@ -14065,6 +14266,124 @@
       pendingCb = onConfirmed;
       overlay.classList.add('open');
     };
+  })();
+  </script>
+
+  <script id="v48IntroAudioUiJs">
+  (function() {
+    const LABEL = {
+      oak: 'Gỗ ấm + Chuông G4',
+      classic: 'Tích tắc cổ + Chuông G4',
+      crisp: 'Kim loại + Chuông G4',
+      windup: 'Lên dây cót + Chuông G4',
+      bell: 'Chỉ chuông G4',
+      off: 'Tắt âm thanh intro'
+    };
+    function getMode() {
+      try {
+        const m = localStorage.getItem('lcb_intro_audio_mode');
+        if (LABEL[m]) return m;
+      } catch (e) {}
+      return 'classic';
+    }
+    function syncUi() {
+      const cur = getMode();
+      document.querySelectorAll('#v48IntroAudioRow .v39-spd-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.amode === cur);
+      });
+    }
+    document.querySelectorAll('#v48IntroAudioRow .v39-spd-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const m = btn.dataset.amode;
+        if (!LABEL[m]) return;
+        try { localStorage.setItem('lcb_intro_audio_mode', m); } catch (e) {}
+        syncUi();
+        if (m === 'windup' && typeof window.playIntroTickSfx === 'function') {
+          window.playIntroTickSfx(true);
+        } else if ((m === 'oak' || m === 'classic' || m === 'crisp') && typeof window.playIntroTickSfx === 'function') {
+          window.playIntroTickSfx(true);
+          setTimeout(() => { if (typeof window.playIntroTickSfx === 'function') window.playIntroTickSfx(false); }, 340);
+          if (m === 'classic') setTimeout(() => { if (typeof window.playIntroTickSfx === 'function') window.playIntroTickSfx(true); }, 680);
+        } else if (m === 'bell' && typeof window.playMainMenuClockSfx === 'function') {
+          window.playMainMenuClockSfx();
+        }
+        if (typeof showToast === 'function') showToast('Âm thanh intro: ' + LABEL[m]);
+      });
+    });
+    syncUi();
+
+    // Reader Bottom Toolbar Scale (75% - 125%) synced between Settings AND Quick Settings (#v18QuickSetPop)
+    const BAR_KEY = 'lcb_reader_bar_scale';
+    function getBarScale() {
+      try {
+        const v = Number(localStorage.getItem(BAR_KEY));
+        if (v >= 70 && v <= 135) return Math.round(v);
+      } catch (e) {}
+      return 100;
+    }
+    function applyBarScale(pct, save) {
+      const v = Math.max(70, Math.min(135, Math.round(Number(pct) || 100)));
+      document.documentElement.style.setProperty('--lcb-reader-bar-scale', String(v / 100));
+      if (save) { try { localStorage.setItem(BAR_KEY, String(v)); } catch (e) {} }
+      ['v49BarScaleRange', 'v50QsBarScaleRange'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = String(v);
+      });
+      ['v49BarScaleVal', 'v50QsBarScaleVal'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = v + '%';
+      });
+    }
+
+    // Settings slider
+    const dlgRange = document.getElementById('setDlgLiftRange');
+    const anchorRow = dlgRange && dlgRange.closest('.o2-set-row, .set-row, .o2-ctrl-group');
+    if (anchorRow && anchorRow.parentNode && !document.getElementById('v49BarScaleRow')) {
+      const row = document.createElement('div');
+      row.id = 'v49BarScaleRow';
+      row.className = anchorRow.className || 'o2-set-row';
+      row.innerHTML =
+        '<div class="o2-row-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+          '<span style="font-size:13px;font-weight:700;">Diện tích thanh dưới truyện</span>' +
+          '<span id="v49BarScaleVal" style="font-size:12.5px;font-weight:800;color:#fae096;">100%</span>' +
+        '</div>' +
+        '<div class="o2-stepper" style="display:flex;align-items:center;gap:8px;">' +
+          '<button type="button" class="o2-step-btn" id="v49BarMinus">−</button>' +
+          '<input type="range" class="o2-range" id="v49BarScaleRange" min="70" max="135" step="5" value="100" style="flex:1;">' +
+          '<button type="button" class="o2-step-btn" id="v49BarPlus">+</button>' +
+        '</div>';
+      anchorRow.parentNode.insertBefore(row, anchorRow.nextSibling);
+      document.getElementById('v49BarScaleRange').addEventListener('input', e => applyBarScale(e.target.value, true));
+      document.getElementById('v49BarMinus').addEventListener('click', () => applyBarScale(getBarScale() - 5, true));
+      document.getElementById('v49BarPlus').addEventListener('click', () => applyBarScale(getBarScale() + 5, true));
+    }
+
+    // Quick Settings slider (#v18QuickSetPop)
+    const qsPop = document.getElementById('v18QuickSetPop');
+    if (qsPop && !document.getElementById('v50QsBarScaleRow')) {
+      const qRow = document.createElement('div');
+      qRow.id = 'v50QsBarScaleRow';
+      qRow.className = 'v18-qs-row';
+      qRow.style.cssText = 'display:flex;flex-direction:column;gap:5px;padding-top:4px;';
+      qRow.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;">' +
+          '<span style="color:rgba(244,235,216,0.92);font-weight:700;">▭ Thanh dưới</span>' +
+          '<span id="v50QsBarScaleVal" style="color:#fae096;font-weight:800;">100%</span>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:6px;">' +
+          '<button type="button" class="o2-step-btn" id="v50QsBarMinus" style="width:24px;height:22px;font-size:14px;padding:0;line-height:1;">−</button>' +
+          '<input type="range" class="o2-range" id="v50QsBarScaleRange" min="70" max="135" step="5" value="100" style="flex:1;">' +
+          '<button type="button" class="o2-step-btn" id="v50QsBarPlus" style="width:24px;height:22px;font-size:14px;padding:0;line-height:1;">+</button>' +
+        '</div>';
+      qsPop.appendChild(qRow);
+      document.getElementById('v50QsBarScaleRange').addEventListener('input', e => applyBarScale(e.target.value, true));
+      document.getElementById('v50QsBarMinus').addEventListener('click', () => applyBarScale(getBarScale() - 5, true));
+      document.getElementById('v50QsBarPlus').addEventListener('click', () => applyBarScale(getBarScale() + 5, true));
+    }
+
+    applyBarScale(getBarScale(), false);
+    document.getElementById('setResetAppearBtn')?.addEventListener('click', () => applyBarScale(100, true));
+    document.getElementById('v41QsResetAllBtn')?.addEventListener('click', () => applyBarScale(100, true));
   })();
   </script>
 </body>
