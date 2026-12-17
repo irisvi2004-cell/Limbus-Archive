@@ -3659,49 +3659,18 @@
   </style>
   <script id="v44AudioResumeGuard">
   (function() {
-    if (window.__v44AudioGuardInit) return;
-    window.__v44AudioGuardInit = true;
-    const ctxList = [];
-    window.__lcbAudioCtxs = ctxList;
-
-    function wrapCtor(Orig) {
-      if (!Orig || Orig.__v44Wrapped) return Orig;
-      const Wrapped = function(...args) {
-        const inst = new Orig(...args);
-        ctxList.push(inst);
-        return inst;
-      };
-      Wrapped.prototype = Orig.prototype;
-      Wrapped.__v44Wrapped = true;
-      return Wrapped;
+    window.__lcbAudioCtxs = window.__lcbAudioCtxs || [];
+    function resumeKnown() {
+      try {
+        if (window.v35Ac && window.v35Ac.state === 'suspended') window.v35Ac.resume().catch(function(){});
+        if (window._unlockAc && window._unlockAc.state === 'suspended') window._unlockAc.resume().catch(function(){});
+      } catch (e) {}
     }
-    if (window.AudioContext) window.AudioContext = wrapCtor(window.AudioContext);
-    if (window.webkitAudioContext) window.webkitAudioContext = wrapCtor(window.webkitAudioContext);
-
-    function resumeAllAudio() {
-      for (let i = 0; i < ctxList.length; i++) {
-        const c = ctxList[i];
-        if (c && (c.state === 'suspended' || c.state === 'interrupted')) {
-          try { c.resume().catch(() => {}); } catch (e) {}
-        }
-      }
-    }
-    window.__lcbResumeAllAudio = resumeAllAudio;
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        resumeAllAudio();
-        setTimeout(resumeAllAudio, 120);
-      }
+    window.__lcbResumeAllAudio = resumeKnown;
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'visible') resumeKnown();
     });
-    window.addEventListener('pageshow', () => {
-      resumeAllAudio();
-      setTimeout(resumeAllAudio, 120);
-    });
-    window.addEventListener('focus', resumeAllAudio);
-    ['touchstart', 'pointerdown', 'click'].forEach(ev => {
-      document.addEventListener(ev, resumeAllAudio, { capture: true, passive: true });
-    });
+    window.addEventListener('pageshow', resumeKnown);
   })();
   </script>
 </head>
@@ -3717,6 +3686,22 @@
     <canvas class="ls-canvas" id="lsCanvas"></canvas>
   </div>
   <!-- == LAUNCH_SPLASH_HTML_END == -->
+  <script id="v45SplashFailsafe">
+  (function() {
+    function dismissSplash() {
+      const sp = document.getElementById('launchSplash');
+      if (sp) sp.classList.add('done');
+    }
+    setTimeout(dismissSplash, 6500);
+    setTimeout(() => {
+      const sp = document.getElementById('launchSplash');
+      if (sp && !sp.classList.contains('done')) {
+        sp.addEventListener('click', dismissSplash, { once: true });
+        sp.addEventListener('touchstart', dismissSplash, { once: true, passive: true });
+      }
+    }, 1800);
+  })();
+  </script>
 <!-- == V2_SIDEBAR_HTML_START == -->
   <aside class="tablet-sidebar" id="tabletSidebar" aria-label="Menu điều hướng máy tính bảng">
     <div class="ts-brand">
@@ -5785,7 +5770,11 @@
         // Stay right inside Settings so the user can replay as many times as they like without getting kicked to Main Menu
         runLaunchIntro();
       });
-      runLaunchIntro();
+      try {
+        runLaunchIntro();
+      } catch (e) {
+        if (splashEl) splashEl.classList.add('done');
+      }
     })();
     // == V2_UPGRADE_JS_END ==
 
@@ -9578,7 +9567,7 @@
         });
       }
 
-      const savedTheme = localStorage.getItem('lcb_theme_id') || 'crimson';
+      let savedTheme = 'crimson'; try { savedTheme = localStorage.getItem('lcb_theme_id') || 'crimson'; } catch (e) {}
       applyV23Theme(savedTheme, false);
     })();
     // == V23_7THEMES_SETTINGS_JS_END ==
@@ -9753,7 +9742,7 @@
       document.getElementById('setResetAppearBtn')?.addEventListener('click', () => {
         applyV24FullTheme('crimson');
       });
-      applyV24FullTheme(localStorage.getItem('lcb_theme_id') || 'crimson');
+      try { applyV24FullTheme(localStorage.getItem('lcb_theme_id') || 'crimson'); } catch (e) { applyV24FullTheme('crimson'); }
     })();
     // == V24_FULL_100PCT_THEME_COVERAGE_JS_END ==
 
@@ -9762,7 +9751,7 @@
 // == V25_RESET_PASTEL_TO_CRIMSON_JS_START ==
     (function initV25ThemeCleanup() {
       // If user previously had a pastel theme selected, cleanly fall back to 'crimson'
-      const cur = localStorage.getItem('lcb_theme_id') || 'crimson';
+      let cur = 'crimson'; try { cur = localStorage.getItem('lcb_theme_id') || 'crimson'; } catch (e) {}
       if (cur.startsWith('pastel-')) {
         try { localStorage.setItem('lcb_theme_id', 'crimson'); } catch (e) {}
         document.body.classList.remove('v24-themed', 'v24-dark', 'v24-pastel', 'v23-themed', 'v23-dark', 'v23-pastel');
@@ -12246,13 +12235,15 @@
       if (topBtn) topBtn.classList.toggle('active', !!on);
       if (dockBtn) dockBtn.classList.toggle('active', !!on);
       if (driveBtn) {
+        driveBtn.classList.toggle('is-on', !!on);
         driveBtn.classList.toggle('playing', !!on);
-        const span = driveBtn.querySelector('span');
-        if (span) span.textContent = on ? '♪ Đang phát' : '♪ Tắt';
+        const lbl = driveBtn.querySelector('.bgm-lbl');
+        if (lbl) lbl.textContent = on ? '♪ Bật' : '♪ Tắt';
       }
       if (mmBtn) {
+        mmBtn.classList.toggle('is-on', !!on);
         mmBtn.classList.toggle('playing', !!on);
-        const lbl = mmBtn.querySelector('.bgm-pill-txt, span');
+        const lbl = mmBtn.querySelector('.bgm-lbl, .bgm-pill-txt');
         if (lbl && (lbl.textContent.includes('BGM') || lbl.textContent.includes('Tắt') || lbl.textContent.includes('Đang'))) {
           lbl.textContent = on ? '♪ BGM: Bật' : '♪ BGM: Tắt';
         }
@@ -12675,6 +12666,12 @@
         const d = JSON.parse(ev.data);
         const st = (d.info && typeof d.info.playerState === 'number') ? d.info.playerState : null;
         if (st === 1) {
+          if (window.__v46YtManualPaused) {
+            ytCmd('pauseVideo');
+            ytPlayingNow = false;
+            syncAllButtons(false);
+            return;
+          }
           ytPlayingNow = true;
           syncAllButtons(true);
           return;
@@ -12730,6 +12727,7 @@
 
     async function playAssignedItem(item) {
       if (!item) return false;
+      window.__v46YtManualPaused = false;
       if (typeof bgmUserMuted !== 'undefined') bgmUserMuted = false;
       try { localStorage.setItem('lcb_bgm_muted', '0'); } catch(e){}
 
@@ -12824,7 +12822,7 @@
 
     function applyZoneBgm(zone, themeFallback) {
       const z = zone || getActiveZone();
-      if (typeof bgmUserMuted !== 'undefined' && bgmUserMuted) {
+      if (window.__v46YtManualPaused || (typeof bgmUserMuted !== 'undefined' && bgmUserMuted)) {
         stopAllExternal(false);
         try { if (typeof bgmAudio !== 'undefined') bgmAudio.pause(); } catch(e){}
         syncAllButtons(false);
@@ -12925,15 +12923,15 @@
         const item = getAssignedItemForZone(z);
         if (ytPlayingNow) {
           wantYtPlay = false;
-          if (item && item.type === 'youtube') {
-            if (typeof bgmUserMuted !== 'undefined') bgmUserMuted = true;
-            try { localStorage.setItem('lcb_bgm_muted', '1'); } catch(err){}
-          }
+          window.__v46YtManualPaused = true;
+          if (typeof bgmUserMuted !== 'undefined') bgmUserMuted = true;
+          try { localStorage.setItem('lcb_bgm_muted', '1'); } catch(err){}
           ytCmd('pauseVideo');
           ytPlayingNow = false;
           syncAllButtons(false);
         } else if (ytRunningId || (ytIfr && ytIfr.getAttribute('src'))) {
           wantYtPlay = true;
+          window.__v46YtManualPaused = false;
           if (typeof bgmUserMuted !== 'undefined') bgmUserMuted = false;
           try { localStorage.setItem('lcb_bgm_muted', '0'); } catch(err){}
           ytCmd('unMute');
@@ -13628,7 +13626,17 @@
       window.addEventListener('touchend', finishDrag);
       window.addEventListener('touchcancel', finishDrag);
 
-      tuckBtn.onclick = () => { tucked = true; playTickTock('tock'); syncDrawer(); };
+      tuckBtn.onclick = () => {
+        tucked = true;
+        if (window.__v46YtManualPaused) {
+          const ifr = document.getElementById('v31YtGlobalIframe');
+          if (ifr && ifr.contentWindow) {
+            try { ifr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*'); } catch(e){}
+          }
+        }
+        playTickTock('tock');
+        syncDrawer();
+      };
       swapBtn.onclick = () => { side = side === 'right' ? 'left' : 'right'; playTickTock('snap'); syncDrawer(); };
       sfxBtn.onclick = (e) => {
         if (e) e.stopPropagation();
@@ -13650,6 +13658,12 @@
         if (!bar.classList.contains('show')) return;
         if (bar.contains(e.target)) return;
         tucked = true;
+        if (window.__v46YtManualPaused) {
+          const ifr = document.getElementById('v31YtGlobalIframe');
+          if (ifr && ifr.contentWindow) {
+            try { ifr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*'); } catch(err){}
+          }
+        }
         playTickTock('tock');
         syncDrawer();
         v42SuppressYtClickUntil = Date.now() + 450;
