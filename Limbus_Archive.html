@@ -13582,18 +13582,33 @@
         qsPop.appendChild(resetBtn);
       }
 
-      // Fade Quick Settings to 10% opacity while dragging character size slider so user sees full character
+      // Fade Quick Settings to 10% opacity while dragging character size slider (iOS Safari safe: no pointercancel reset!)
       const csRangeEl = document.getElementById('v19CharScaleRange');
-      const setGhost = (on) => qsPop.classList.toggle('v40-qs-ghost', !!on);
+      let ghostTimer = null;
+      let ghostDragging = false;
+      const setGhost = (on) => {
+        clearTimeout(ghostTimer);
+        ghostDragging = !!on;
+        qsPop.classList.toggle('v40-qs-ghost', !!on);
+      };
+      const pingGhost = () => {
+        qsPop.classList.add('v40-qs-ghost');
+        clearTimeout(ghostTimer);
+        if (!ghostDragging) {
+          ghostTimer = setTimeout(() => qsPop.classList.remove('v40-qs-ghost'), 650);
+        }
+      };
       if (csRangeEl) {
-        csRangeEl.addEventListener('pointerdown', () => setGhost(true));
         csRangeEl.addEventListener('touchstart', () => setGhost(true), { passive: true });
         csRangeEl.addEventListener('mousedown', () => setGhost(true));
+        csRangeEl.addEventListener('pointerdown', () => setGhost(true));
+        csRangeEl.addEventListener('input', () => pingGhost());
         csRangeEl.addEventListener('change', () => setGhost(false));
-        window.addEventListener('pointerup', () => setGhost(false));
-        window.addEventListener('pointercancel', () => setGhost(false));
+        csRangeEl.addEventListener('touchend', () => setGhost(false), { passive: true });
+        csRangeEl.addEventListener('touchcancel', () => setGhost(false), { passive: true });
         window.addEventListener('touchend', () => setGhost(false), { passive: true });
         window.addEventListener('mouseup', () => setGhost(false));
+        window.addEventListener('pointerup', () => setGhost(false));
       }
 
       // Close Quick Settings automatically when tapping outside WITHOUT advancing the story slide
