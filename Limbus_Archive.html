@@ -1214,7 +1214,7 @@
       transform: translate3d(0, 0, 0);
       -webkit-backface-visibility: hidden;
       backface-visibility: hidden;
-      contain: layout style paint;
+      /* contain removed for iOS Safari */
     }
     .ls-door.left  { left: 0; right: 50%; }
     .ls-door.right { left: 50%; right: 0; }
@@ -1236,7 +1236,7 @@
     .ls-door-content.show { opacity: 1; }
     .ls-stage {
       position: absolute; inset: 0; z-index: 5; pointer-events: none;
-      transform: translate3d(0, 0, 0); contain: layout style paint;
+      transform: translate3d(0, 0, 0); /* contain removed for iOS Safari */
     }
     .ls-stage.hide { opacity: 0; transition: opacity 0.14s ease; }
     .ls-clock-wrap {
